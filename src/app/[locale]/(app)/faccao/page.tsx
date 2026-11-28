@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { desc, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { requireWorkshop } from "@/lib/session";
 import { batches, clients, outsourceReturns, outsourceShipments } from "@/db/schema";
 import { PageHeader } from "@/components/app/page-header";
@@ -58,17 +58,29 @@ export default async function FaccaoPage({ params }: { params: Promise<{ locale:
       </div>
     );
   }
-  const [shipments, returns, openBatches, clientRows] = await Promise.all([
+  const [shipments, openBatches] = await Promise.all([
     ctx.tdb.select(outsourceShipments, undefined, { orderBy: [desc(outsourceShipments.sentOn), desc(outsourceShipments.createdAt)], limit: 200 }),
-    ctx.tdb.select(outsourceReturns),
-    ctx.tdb.select(batches, inArray(batches.status, ["received", "in_production", "ready"]), { orderBy: desc(batches.createdAt), limit: 100 }),
-    ctx.tdb.select(clients),
+    // só o que o seletor de corte mostra, já com o nome do cliente (antes vinham todos os clientes inteiros)
+    ctx.tdb.query((db, sc) =>
+      db
+        .select({ id: batches.id, reference: batches.reference, quantity: batches.quantity, clientName: clients.name })
+        .from(batches)
+        .leftJoin(clients, and(eq(clients.id, batches.clientId), sc(clients)))
+        .where(and(sc(batches), inArray(batches.status, ["received", "in_production", "ready"])))
+        .orderBy(desc(batches.createdAt))
+        .limit(100),
+    ),
   ]);
-  const clientName = new Map(clientRows.map((c) => [c.id, c.name]));
+  // devoluções só das remessas mostradas (antes vinham todas as do taller), agrupadas uma vez
+  const returns = shipments.length
+    ? await ctx.tdb.select(outsourceReturns, inArray(outsourceReturns.shipmentId, shipments.map((s) => s.id)), { orderBy: outsourceReturns.returnedOn })
+    : [];
+  const byShipment = new Map<string, typeof returns>();
+  for (const r of returns) byShipment.set(r.shipmentId, [...(byShipment.get(r.shipmentId) ?? []), r]);
   const today = todayISO();
 
   const views: ShipmentView[] = shipments.map((s) => {
-    const rets = returns.filter((r) => r.shipmentId === s.id).sort((a, b) => a.returnedOn.localeCompare(b.returnedOn));
+    const rets = byShipment.get(s.id) ?? [];
     const sum = summarizeShipment(s.quantity, rets);
     return {
       id: s.id,
@@ -98,7 +110,7 @@ export default async function FaccaoPage({ params }: { params: Promise<{ locale:
         shipments={views}
         batches={openBatches.map((b) => ({
           id: b.id,
-          label: `${b.clientId ? (clientName.get(b.clientId) ?? "") : ""}${b.reference ? ` · ${b.reference}` : ""} · ${b.quantity}`.replace(/^ · /, ""),
+          label: `${b.clientName ?? ""}${b.reference ? ` · ${b.reference}` : ""} · ${b.quantity}`.replace(/^ · /, ""),
           reference: b.reference,
           quantity: b.quantity,
         }))}
