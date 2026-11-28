@@ -110,17 +110,20 @@ export async function listBatches(tdb: TenantDb, opts: { status?: string[]; limi
 export async function batchDetail(tdb: TenantDb, batchId: string) {
   const batch = await tdb.first(batches, eq(batches.id, batchId));
   if (!batch) return null;
-  const client = batch.clientId ? await tdb.first(clients, eq(clients.id, batch.clientId)) : undefined;
-  const ops = await tdb.select(batchOperations, eq(batchOperations.batchId, batchId), { orderBy: asc(batchOperations.createdAt) });
-  const proofs = await tdb.select(deliveryProofs, eq(deliveryProofs.batchId, batchId), { orderBy: desc(deliveryProofs.createdAt) });
+  // depois do corte, o resto não depende um do outro: vai tudo junto
+  const [client, ops, proofs, produced] = await Promise.all([
+    batch.clientId ? tdb.first(clients, eq(clients.id, batch.clientId)) : Promise.resolve(undefined),
+    tdb.select(batchOperations, eq(batchOperations.batchId, batchId), { orderBy: asc(batchOperations.createdAt) }),
+    tdb.select(deliveryProofs, eq(deliveryProofs.batchId, batchId), { orderBy: desc(deliveryProofs.createdAt) }),
+    tdb.query((db, s) =>
+      db
+        .select({ op: productionLogs.operationId, pieces: sql<number>`sum(${productionLogs.pieces})::int` })
+        .from(productionLogs)
+        .where(and(s(productionLogs), eq(productionLogs.batchId, batchId)))
+        .groupBy(productionLogs.operationId),
+    ),
+  ]);
   const recs = proofs.length ? await tdb.select(receivables, inArray(receivables.deliveryProofId, proofs.map((p) => p.id))) : [];
-  const produced = await tdb.query((db, s) =>
-    db
-      .select({ op: productionLogs.operationId, pieces: sql<number>`sum(${productionLogs.pieces})::int` })
-      .from(productionLogs)
-      .where(and(s(productionLogs), eq(productionLogs.batchId, batchId)))
-      .groupBy(productionLogs.operationId),
-  );
   const delivered = proofs.filter((p) => !p.revokedAt).reduce((a, p) => a + p.quantity, 0);
   return { batch, client, ops, proofs, receivables: recs, produced, delivered };
 }
@@ -265,20 +268,20 @@ export async function paymentsFor(tdb: TenantDb, receivableId: string) {
 }
 
 export async function workerHistory(tdb: TenantDb, workerId: string, sinceISO: string) {
-  const logs = await tdb.query((db, s) =>
-    db
-      .select({ log: productionLogs, op: batchOperations, batch: { reference: batches.reference } })
-      .from(productionLogs)
-      .innerJoin(batchOperations, and(eq(batchOperations.id, productionLogs.operationId), s(batchOperations)))
-      .innerJoin(batches, and(eq(batches.id, productionLogs.batchId), s(batches)))
-      .where(and(s(productionLogs), eq(productionLogs.workerId, workerId), gte(productionLogs.workDate, sinceISO)))
-      .orderBy(desc(productionLogs.workDate))
-      .limit(100),
-  );
-  const adv = await tdb.select(advances, and(eq(advances.workerId, workerId), gte(advances.givenOn, sinceISO)), {
-    orderBy: desc(advances.givenOn),
-  });
-  const sets = await tdb.select(settlements, eq(settlements.workerId, workerId), { orderBy: desc(settlements.createdAt), limit: 10 });
+  const [logs, adv, sets] = await Promise.all([
+    tdb.query((db, s) =>
+      db
+        .select({ log: productionLogs, op: batchOperations, batch: { reference: batches.reference } })
+        .from(productionLogs)
+        .innerJoin(batchOperations, and(eq(batchOperations.id, productionLogs.operationId), s(batchOperations)))
+        .innerJoin(batches, and(eq(batches.id, productionLogs.batchId), s(batches)))
+        .where(and(s(productionLogs), eq(productionLogs.workerId, workerId), gte(productionLogs.workDate, sinceISO)))
+        .orderBy(desc(productionLogs.workDate))
+        .limit(100),
+    ),
+    tdb.select(advances, and(eq(advances.workerId, workerId), gte(advances.givenOn, sinceISO)), { orderBy: desc(advances.givenOn) }),
+    tdb.select(settlements, eq(settlements.workerId, workerId), { orderBy: desc(settlements.createdAt), limit: 10 }),
+  ]);
   return { logs, advances: adv, settlements: sets };
 }
 
@@ -306,18 +309,20 @@ export async function productionSeries(tdb: TenantDb, days = 14) {
 export async function monthCollection(tdb: TenantDb) {
   const today = todayISO();
   const monthStart = today.slice(0, 8) + "01";
-  const paid = await tdb.query((db, s) =>
-    db
-      .select({ v: sql<number>`coalesce(sum(${payments.amountCents}), 0)::int` })
-      .from(payments)
-      .where(and(s(payments), gte(payments.paidOn, monthStart))),
-  );
-  const issued = await tdb.query((db, s) =>
-    db
-      .select({ v: sql<number>`coalesce(sum(${receivables.amountCents}), 0)::int` })
-      .from(receivables)
-      .where(and(s(receivables), gte(receivables.issuedOn, monthStart), ne(receivables.status, "written_off"))),
-  );
+  const [paid, issued] = await Promise.all([
+    tdb.query((db, s) =>
+      db
+        .select({ v: sql<number>`coalesce(sum(${payments.amountCents}), 0)::int` })
+        .from(payments)
+        .where(and(s(payments), gte(payments.paidOn, monthStart))),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ v: sql<number>`coalesce(sum(${receivables.amountCents}), 0)::int` })
+        .from(receivables)
+        .where(and(s(receivables), gte(receivables.issuedOn, monthStart), ne(receivables.status, "written_off"))),
+    ),
+  ]);
   const paidCents = paid[0]?.v ?? 0;
   const issuedCents = issued[0]?.v ?? 0;
   return { paidCents, issuedCents, pct: issuedCents > 0 ? Math.min(100, (paidCents / issuedCents) * 100) : 0 };
