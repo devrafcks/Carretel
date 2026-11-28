@@ -17,10 +17,11 @@ export function LocaleSwitch({ className, tone = "light" }: { className?: string
   const pathname = usePathname();
   const search = useSearchParams();
 
+  // sem o #: o servidor não conhece o hash, e o href diferente no navegador gerava erro de hidratação.
+  // O hash (ex.: #precios) é somado só no clique, para continuar no mesmo ponto da página.
   const hrefFor = (next: "es" | "pt-BR") => {
     const qs = search.toString();
-    const hash = typeof window !== "undefined" ? window.location.hash : "";
-    return `/${next}${pathname === "/" ? "" : pathname}${qs ? `?${qs}` : ""}${hash}`;
+    return `/${next}${pathname === "/" ? "" : pathname}${qs ? `?${qs}` : ""}`;
   };
 
   return (
@@ -48,7 +49,11 @@ export function LocaleSwitch({ className, tone = "light" }: { className?: string
           aria-label={full}
           title={full}
           onClick={(e) => {
-            if (code === locale) e.preventDefault();
+            if (code === locale) return e.preventDefault();
+            // clique normal: navegação completa levando o hash junto (Ctrl/Cmd/meio abrem em outra aba sem ele)
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || !window.location.hash) return;
+            e.preventDefault();
+            window.location.assign(hrefFor(code) + window.location.hash);
           }}
           className={cn(
             "inline-flex min-h-10 min-w-11 items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors",
