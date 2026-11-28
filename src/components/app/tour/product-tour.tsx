@@ -107,7 +107,8 @@ export function ProductTour() {
         onHighlightStarted: (el) => {
           if (el instanceof HTMLElement) el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
         },
-        overlayColor: "#121815",
+        // fill via style aceita a variável do tema (o guardrail proíbe hex fixo)
+        overlayColor: "var(--ink)",
         overlayOpacity: 0.55,
         stagePadding: 6,
         stageRadius: 16,
