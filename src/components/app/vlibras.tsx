@@ -3,10 +3,6 @@ import * as React from "react";
 
 // o vlibras.gov.br/app redireciona para este endereço (versão oficial fixa no jsDelivr); carregar direto evita o redirect
 const ROOT = "https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/vlibras-portal@v7.12.3/app";
-const STYLE_ID = "carretel-vlibras-position";
-
-/* No painel do computador a barra lateral fixa (w-64) ocupa a esquerda: o botão fica logo depois dela. */
-const RAIL_CSS = `@media (min-width: 1024px) { #vlibras-access { left: 16rem !important; } }`;
 
 declare global {
   interface Window {
@@ -16,8 +12,8 @@ declare global {
 }
 
 /**
- * Tradutor de Libras do governo (VLibras) na lateral ESQUERDA, no meio da altura (position "L"):
- * o SeeB fica nos cantos de baixo, então os dois nunca ficam um em cima do outro.
+ * Tradutor de Libras do governo (VLibras) na lateral DIREITA, no meio da altura (position "R"):
+ * o SeeB fica no canto inferior direito, então os dois nunca ficam um em cima do outro.
  * O contêiner nasce fora da árvore do React (o plugin mexe no DOM) e o script só carrega com a página
  * ociosa, para não pesar no primeiro carregamento.
  */
@@ -37,7 +33,7 @@ export function VLibras() {
         script.async = true;
         script.onload = () => {
           try {
-            new window.VLibras!.Widget({ rootPath: ROOT, position: "L", opacity: 1 });
+            new window.VLibras!.Widget({ rootPath: ROOT, position: "R", opacity: 1 });
             // o plugin monta o botão no "load" da janela; a página já carregou, então avisamos
             window.dispatchEvent(new Event("load"));
           } catch {
@@ -50,23 +46,6 @@ export function VLibras() {
       if (w.requestIdleCallback) w.requestIdleCallback(load);
       else window.setTimeout(load, 1500);
     }
-
-    // o botão vive num shadow DOM do plugin: o deslocamento da barra lateral é aplicado lá dentro,
-    // e conferido de tempos em tempos porque a pessoa navega entre site (sem barra) e painel (com barra)
-    const sync = () => {
-      const root = document.getElementById("vlibras-access-wrapper")?.shadowRoot;
-      if (!root) return;
-      const rail = Boolean(document.querySelector("[data-side-rail]"));
-      const style = root.getElementById(STYLE_ID);
-      if (rail && !style) {
-        const s = document.createElement("style");
-        s.id = STYLE_ID;
-        s.textContent = RAIL_CSS;
-        root.appendChild(s);
-      } else if (!rail && style) style.remove();
-    };
-    const timer = window.setInterval(sync, 1500);
-    return () => window.clearInterval(timer);
   }, []);
   return null;
 }

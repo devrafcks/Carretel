@@ -6,14 +6,14 @@ const LS_KEY = "seeb.settings";
 
 /**
  * O widget de acessibilidade (SeeB) nasce no meio da borda direita e cobre conteúdo do painel.
- * Sem mexer no script dele, colocamos o botão num canto livre: no celular, embaixo à esquerda,
- * acima da barra inferior; no computador, embaixo à direita. A altura vem das variáveis
+ * Sem mexer no script dele, colocamos o botão no canto inferior direito (no celular, acima da barra
+ * inferior). O VLibras fica na mesma lateral direita, mas no meio da altura, então não se cruzam. A altura vem das variáveis
  * --seeb-bottom/--seeb-bottom-lg (globals.css), que sobem quando há uma barra fixa na tela.
  * Se a pessoa escolher outra posição no próprio widget, a escolha dela vale e saímos da frente.
  */
 const CSS = `
 @media (max-width: 1023.98px) {
-  #a11y-container#a11y-container { top: auto !important; right: auto !important; left: 12px !important; bottom: var(--seeb-bottom, 20px) !important; transform: scale(0.82) !important; transform-origin: bottom left; }
+  #a11y-container#a11y-container { top: auto !important; left: auto !important; right: 12px !important; bottom: var(--seeb-bottom, 20px) !important; transform: scale(0.82) !important; transform-origin: bottom right; }
 }
 @media (min-width: 1024px) {
   #a11y-container#a11y-container { top: auto !important; left: auto !important; right: 20px !important; bottom: var(--seeb-bottom-lg, 20px) !important; transform: none !important; }
