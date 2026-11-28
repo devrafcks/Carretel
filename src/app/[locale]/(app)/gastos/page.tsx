@@ -56,8 +56,11 @@ export default async function GastosPage({ params, searchParams }: { params: Pro
     : { ...sample(month), canCopy: false };
 
   const f = (c: number) => formatBRL(c, locale);
-  const monthName = (k: string, style: "long" | "short" = "long") =>
-    new Intl.DateTimeFormat(locale, { month: style, year: style === "long" ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(`${k}-15T12:00:00Z`)).replace(".", "");
+  const monthName = (k: string, style: "long" | "short" = "long") => {
+    const s = new Intl.DateTimeFormat(locale, { month: style, year: style === "long" ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(`${k}-15T12:00:00Z`)).replace(".", "");
+    // só a primeira letra (o capitalize do CSS deixava "Novembro De 2026")
+    return s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
+  };
   const teaser = premium ? null : await monthReceived(ctx.tdb, month).then((c) => (c > 0 ? t("lockedTeaser", { amount: f(c) }) : null));
 
   const content = (
@@ -92,7 +95,7 @@ export default async function GastosPage({ params, searchParams }: { params: Pro
           <Link href={`/gastos?m=${prevMonth}`} aria-label={t("prevMonth")} className={nav}>
             <ChevronLeft aria-hidden="true" className="size-5" />
           </Link>
-          <p className="min-w-36 text-center font-medium capitalize" aria-live="polite">
+          <p className="min-w-36 text-center font-medium" aria-live="polite">
             {monthName(month)}
           </p>
           {month < current ? (
@@ -131,7 +134,7 @@ async function ProfitCard({ p, prev, format }: { p: ProfitSummary; prev: ProfitS
             {t("profitTitle")}
           </h2>
           <p className="mt-3 text-sm font-medium">{positive ? t("profit") : t("loss")}</p>
-          <p className={cn("text-5xl font-light tabular-money sm:text-6xl", !positive && "text-overdue-calote-fg")}>{format(Math.abs(p.profitCents))}</p>
+          <p className={cn("whitespace-nowrap text-4xl font-light tabular-money sm:text-5xl xl:text-6xl", !positive && "text-overdue-calote-fg")}>{format(Math.abs(p.profitCents))}</p>
           <p className="mt-2 text-muted-foreground">{p.marginPct === null ? t("noIncome") : t("margin", { pct: p.marginPct })}</p>
           {delta !== null && delta !== 0 ? (
             <p className={cn("mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm", delta > 0 ? "bg-paid-bg text-paid-fg" : "bg-rework-bg text-rework-fg")}>
