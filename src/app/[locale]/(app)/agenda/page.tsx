@@ -80,12 +80,12 @@ export default async function AgendaPage({ params }: { params: Promise<{ locale:
       <div className="grid gap-4 md:grid-cols-3">
         <div className={stat}>
           <p className="text-sm text-muted-foreground">{t("rhythmTitle")}</p>
-          <p className="mt-2 text-3xl font-light tabular-money">{d.perDay ? t("rhythm", { count: d.perDay }) : "—"}</p>
+          <p className="mt-2 text-2xl font-light tabular-money">{d.perDay ? t("rhythm", { count: d.perDay }) : "—"}</p>
           <p className="mt-1 text-sm text-muted-foreground">{d.perDay ? t("rhythmLead", { count: d.workedDays }) : t("rhythmUnknown")}</p>
         </div>
         <div className={stat}>
           <p className="text-sm text-muted-foreground">{t("queueTitle")}</p>
-          <p className="mt-2 text-3xl font-light tabular-money">{t("queue", { count: queue })}</p>
+          <p className="mt-2 text-2xl font-light tabular-money">{t("queue", { count: queue })}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {queueDays !== null ? `${t("queueDays", { count: queueDays })} · ` : ""}
             {t("queueHint")}
@@ -93,7 +93,7 @@ export default async function AgendaPage({ params }: { params: Promise<{ locale:
         </div>
         <div className={cn(stat, atRisk > 0 && "border-overdue-calote-border")}>
           <p className="text-sm text-muted-foreground">{t("riskTitle")}</p>
-          <p className={cn("mt-2 text-3xl font-light", atRisk > 0 && "text-overdue-calote-fg")}>{t("risk", { count: atRisk })}</p>
+          <p className={cn("mt-2 text-2xl font-light", atRisk > 0 && "text-overdue-calote-fg")}>{t("risk", { count: atRisk })}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("riskHint")}</p>
         </div>
       </div>
