@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChevronRight, Truck, Clock, Plus, Check, UserPlus, Scissors, MessageCircle } from "@/components/icons";
+import { ChevronRight, Truck, Clock, Plus, Check, UserPlus, Scissors, MessageCircle, FileInvoice, Receipt, CalendarEvent, Sparkles } from "@/components/icons";
 import { requireWorkshop } from "@/lib/session";
 import { dashboardSummary, listBatches, productionSeries, monthCollection } from "@/server/queries";
 import { Link } from "@/i18n/navigation";
@@ -179,6 +179,34 @@ export default async function HoyPage({ params, searchParams }: { params: Promis
           )}
         </div>
       </section>
+
+      {/* convite do plano completo (só no grátis, só para o dono): as três novidades e o preço */}
+      {isFree && ctx.role === "owner" ? (
+        <section aria-labelledby="pro-card" className="anim-rise delay-1 rounded-[2rem] bg-ink p-6 text-primary-foreground sm:p-8">
+          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <h2 id="pro-card" className="text-2xl font-medium">{t("hoy.proCardTitle")}</h2>
+              <p className="mt-1 text-primary-foreground/70">{t("hoy.proCardLead")}</p>
+              <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+                {([["/orcamentos", FileInvoice, t("hoy.proCardQuotes")], ["/gastos", Receipt, t("hoy.proCardProfit")], ["/agenda", CalendarEvent, t("hoy.proCardAgenda")]] as const).map(([href, I, label]) => (
+                  <li key={href}>
+                    <Link href={href} className="flex min-h-12 items-center gap-2 rounded-2xl bg-primary-foreground/10 px-3 py-2 text-sm transition-colors hover:bg-primary-foreground/15">
+                      <I aria-hidden="true" className="size-5 shrink-0 text-sun" />
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col items-start gap-2 lg:items-end">
+              <Link href="/assinar" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-sun px-6 font-medium text-ink transition-colors hover:bg-mint-200">
+                <Sparkles aria-hidden="true" className="size-5" />
+                {t("hoy.proCardCta")}
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {welcome ? (
         <Notice tone="success" role="status">
