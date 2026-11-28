@@ -2,7 +2,10 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, CalendarDue, Check, CreditCard, Lock, LogIn, QrCode, RefreshCw, Shield, ShieldCheck, UserPlus, type AppIcon } from "@/components/icons";
+import { ArrowLeft, ArrowRight, CalendarDue, Check, CreditCard, Lock, LogIn, QrCode, RefreshCw, Shield, ShieldCheck, Sparkles, UserPlus, type AppIcon } from "@/components/icons";
+
+/** "(novo)" / "(nuevo)" no fim do recurso marca as novidades do plano completo. */
+const NEW_RE = /\s*\((novo|nuevo)\)$/i;
 import { LoginForm } from "@/app/[locale]/(auth)/entrar/login-form";
 import { OnboardingForm } from "@/app/[locale]/(auth)/bienvenida/onboarding-form";
 import { startCheckoutAction } from "@/app/actions";
@@ -321,8 +324,19 @@ function PaymentStep({ locale, email, workshopName, billing, testMode, pixAvaila
           </p>
         </div>
 
-        <ul className="mt-5 space-y-2 text-sm">
-          {features.map((f) => (
+        {/* novidades primeiro (o que mais convence a assinar), depois o resto incluído */}
+        <p className="mt-5 text-xs font-medium uppercase tracking-wide text-vivid-strong">{t("newTitle")}</p>
+        <ul className="mt-2 space-y-2 text-sm">
+          {features.filter((f) => NEW_RE.test(f)).map((f) => (
+            <li key={f} className="flex items-start gap-2 font-medium">
+              <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-vivid-strong" />
+              {f.replace(NEW_RE, "")}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("includedTitle")}</p>
+        <ul className="mt-2 space-y-2 text-sm">
+          {features.filter((f) => !NEW_RE.test(f)).map((f) => (
             <li key={f} className="flex items-start gap-2">
               <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-vivid-strong" stroke={2.2} />
               {f}
