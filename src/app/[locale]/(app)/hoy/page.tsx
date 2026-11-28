@@ -35,7 +35,9 @@ export default async function HoyPage({ params, searchParams }: { params: Promis
   const fmt = (c: number) => formatBRL(c, locale);
   const monthLabel = (k: string) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(`${k}-15T12:00:00Z`)).replace(".", "");
   const premium = isPremium(ctx.workshop.planStatus, ctx.access);
-  const [s, recent, series, month, debtors, teamWeek, revenue, mNums, realMonth] = await Promise.all([
+  // uma leva só (antes eram duas em sequência); os números do mês são lidos uma vez e servem ao painel ou ao convite
+  const monthReal = monthNumbers(ctx.tdb);
+  const [s, recent, series, month, debtors, teamWeek, revenue, mNums, realMonth, pipeline, aging, weekly, methods] = await Promise.all([
     dashboardSummary(ctx.tdb),
     listBatches(ctx.tdb, { limit: 6 }),
     productionSeries(ctx.tdb, 14),
@@ -43,10 +45,8 @@ export default async function HoyPage({ params, searchParams }: { params: Promis
     topDebtors(ctx.tdb, 4),
     workerProductivity(ctx.tdb, 7),
     premium ? monthlyRevenue(ctx.tdb, 6) : Promise.resolve(SAMPLE_REVENUE),
-    premium ? monthNumbers(ctx.tdb) : Promise.resolve(SAMPLE_MONTH),
-    premium ? Promise.resolve(null) : monthNumbers(ctx.tdb),
-  ]);
-  const [pipeline, aging, weekly, methods] = await Promise.all([
+    premium ? monthReal : Promise.resolve(SAMPLE_MONTH),
+    premium ? Promise.resolve(null) : monthReal,
     batchPipeline(ctx.tdb),
     agingBuckets(ctx.tdb),
     premium ? weeklyDelivered(ctx.tdb, 8) : Promise.resolve(SAMPLE_WEEKLY()),
