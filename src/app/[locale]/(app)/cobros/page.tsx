@@ -1,3 +1,4 @@
+import type { AppLocale } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireWorkshop } from "@/lib/session";
 import { ExcelButton } from "@/components/app/excel-button";
@@ -42,7 +43,7 @@ export default async function CobrosPage({ params }: { params: Promise<{ locale:
         pixError = true;
       }
     }
-    const clientLocale = (i.client?.preferredLocale ?? "pt-BR") as "es" | "pt-BR";
+    const clientLocale = (i.client?.preferredLocale ?? "pt-BR") as AppLocale;
     return {
       id: i.receivable.id,
       clientName: i.client?.name ?? t("common.noClient"),
@@ -71,7 +72,7 @@ export default async function CobrosPage({ params }: { params: Promise<{ locale:
   const chargeItems: ChargeItem[] = [...board.confirmed.map((i) => ({ i, awaiting: false })), ...board.awaiting.map((i) => ({ i, awaiting: true }))]
     .filter(({ i }) => i.client && i.openCents > 0)
     .map(({ i, awaiting }) => {
-      const clientLocale = (i.client!.preferredLocale ?? "pt-BR") as "es" | "pt-BR";
+      const clientLocale = (i.client!.preferredLocale ?? "pt-BR") as AppLocale;
       return {
         id: i.receivable.id,
         clientId: i.client!.id,

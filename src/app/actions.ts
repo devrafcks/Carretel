@@ -2,6 +2,7 @@
 /**
  * Server Actions. Toda action: sessão + workshop (requireWorkshop) + zod + status do plano.
  */
+import type { AppLocale } from "@/i18n/locales";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
@@ -179,7 +180,7 @@ export async function createClientAction(input: z.input<typeof clientCreateSchem
   }
 }
 
-export async function updateClientAction(clientId: string, input: { name: string; phone?: string; preferredLocale: "es" | "pt-BR" }): Promise<ActionResult> {
+export async function updateClientAction(clientId: string, input: { name: string; phone?: string; preferredLocale: AppLocale }): Promise<ActionResult> {
   try {
     const ctx = await requireWorkshop();
     requireWrite(ctx);

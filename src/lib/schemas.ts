@@ -1,5 +1,6 @@
 /** Esquemas zod compartilhados entre cliente, Server Actions e fila offline. */
 import { z } from "zod";
+import { LOCALES } from "@/i18n/locales";
 
 const uuid = z.uuid();
 const cents = z.number().int().min(0).max(2_000_000_000);
@@ -18,7 +19,7 @@ export const clientCreateSchema = z.object({
   id: uuid.optional(),
   name: z.string().trim().min(1).max(120),
   phone: optText(30),
-  preferredLocale: z.enum(["es", "pt-BR"]).default("pt-BR"),
+  preferredLocale: z.enum(LOCALES).default("pt-BR"),
   notes: optText(500),
   /** serviço de costume (cliente recorrente) */
   usualReference: optText(80),

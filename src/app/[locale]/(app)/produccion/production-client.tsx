@@ -1,4 +1,5 @@
 "use client";
+import type { AppLocale } from "@/i18n/locales";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -436,7 +437,7 @@ export function SettlementPanel({
           <ul className="grid gap-3 lg:grid-cols-2">
             {settlements.map((s) => {
               const url = `${baseUrl}/${locale}/r/${s.token}`;
-              const msg = receiptMessage(locale as "es" | "pt-BR", { worker: s.workerName, grossCents: s.gross, advancesCents: s.advances, netCents: s.net, url });
+              const msg = receiptMessage(locale as AppLocale, { worker: s.workerName, grossCents: s.gross, advancesCents: s.advances, netCents: s.net, url });
               return (
                 <li key={s.id}>
                   <Card className="anim-rise p-5">

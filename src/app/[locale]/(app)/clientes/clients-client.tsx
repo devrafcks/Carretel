@@ -1,4 +1,5 @@
 "use client";
+import { LOCALES, LOCALE_INFO, type AppLocale } from "@/i18n/locales";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ import { FichaIllustration } from "@/components/brand/illustrations";
 import { anonymizeClientAction, createClientAction, updateClientAction } from "@/app/actions";
 import { initials } from "@/lib/utils";
 
-type C = { id: string; name: string; phone: string; locale: "es" | "pt-BR"; notes: string; usualReference: string; usualUnitPriceCents: number | null; owedCents?: number; batches?: number; openBatches?: number; volumeCents?: number };
+type C = { id: string; name: string; phone: string; locale: AppLocale; notes: string; usualReference: string; usualUnitPriceCents: number | null; owedCents?: number; batches?: number; openBatches?: number; volumeCents?: number };
 
 export function ClientsManager({ clients, canWrite }: { clients: C[]; canWrite: boolean }) {
   const t = useTranslations();
@@ -48,7 +49,7 @@ export function ClientsManager({ clients, canWrite }: { clients: C[]; canWrite: 
                 <p className="truncate font-medium">{c.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {c.phone ? `${c.phone} · ` : ""}
-                  <span lang={c.locale}>{c.locale === "es" ? "Español" : "Português"}</span>
+                  <span lang={c.locale}>{LOCALE_INFO[c.locale]?.native ?? c.locale}</span>
                 </p>
               </div>
               {canWrite ? (
@@ -126,7 +127,7 @@ function ClientForm({ initial, onDone }: { initial: C | null; onDone: () => void
   const router = useRouter();
   const [name, setName] = React.useState(initial?.name ?? "");
   const [phone, setPhone] = React.useState(initial?.phone ?? "");
-  const [loc, setLoc] = React.useState<"es" | "pt-BR">(initial?.locale ?? "pt-BR");
+  const [loc, setLoc] = React.useState<AppLocale>(initial?.locale ?? "pt-BR");
   const [usualRef, setUsualRef] = React.useState(initial?.usualReference ?? "");
   const [usualPrice, setUsualPrice] = React.useState(initial?.usualUnitPriceCents ? (initial.usualUnitPriceCents / 100).toFixed(2).replace(".", ",") : "");
   const [error, setError] = React.useState<string | null>(null);
@@ -159,13 +160,12 @@ function ClientForm({ initial, onDone }: { initial: C | null; onDone: () => void
       </Field>
       <Field id="cloc" label={t("clients.locale")}>
         {(a) => (
-          <Select {...a} value={loc} onChange={(e) => setLoc(e.target.value as "es" | "pt-BR")}>
-            <option value="pt-BR" lang="pt-BR">
-              Português
-            </option>
-            <option value="es" lang="es">
-              Español
-            </option>
+          <Select {...a} value={loc} onChange={(e) => setLoc(e.target.value as AppLocale)}>
+            {LOCALES.map((l) => (
+              <option key={l} value={l} lang={l}>
+                {LOCALE_INFO[l].native}
+              </option>
+            ))}
           </Select>
         )}
       </Field>

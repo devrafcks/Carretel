@@ -18,6 +18,7 @@ import {
   customType,
 } from "drizzle-orm/pg-core";
 import { EXPENSE_CATEGORIES } from "../lib/expense-categories";
+import { LOCALES } from "../i18n/locales";
 
 /* Tipos auxiliares */
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -109,7 +110,7 @@ export const clients = pgTable(
       .references(() => workshops.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     phoneE164: text("phone_e164"),
-    preferredLocale: text("preferred_locale", { enum: ["es", "pt-BR"] }).notNull().default("pt-BR"),
+    preferredLocale: text("preferred_locale", { enum: LOCALES }).notNull().default("pt-BR"),
     notes: text("notes"),
     /** Serviço de costume (cliente recorrente): modelo/referência e preço por peça que vêm preenchidos no corte novo. */
     usualReference: text("usual_reference"),

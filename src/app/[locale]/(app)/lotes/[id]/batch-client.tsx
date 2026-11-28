@@ -1,4 +1,5 @@
 "use client";
+import type { AppLocale } from "@/i18n/locales";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -22,7 +23,7 @@ import { verificationCodeShort } from "./verification";
 const MACHINES = ["recta", "overlock", "collareta", "interlock", "other"] as const;
 
 /** O que é preciso para montar a mensagem do comprovante logo depois de gerá-lo. */
-export type ShareInfo = { baseUrl: string; workshopName: string; client: { name: string; phone: string | null; locale: "es" | "pt-BR" } | null; reference: string | null };
+export type ShareInfo = { baseUrl: string; workshopName: string; client: { name: string; phone: string | null; locale: AppLocale } | null; reference: string | null };
 
 function useErr() {
   const t = useTranslations();
@@ -336,7 +337,7 @@ export function DeliveryList({
   proofs: ProofView[];
   baseUrl: string;
   workshopName: string;
-  client: { name: string; phone: string | null; locale: "es" | "pt-BR" } | null;
+  client: { name: string; phone: string | null; locale: AppLocale } | null;
   reference: string | null;
 }) {
   const t = useTranslations();

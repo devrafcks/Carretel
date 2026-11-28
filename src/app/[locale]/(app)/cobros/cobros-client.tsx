@@ -1,4 +1,5 @@
 "use client";
+import type { AppLocale } from "@/i18n/locales";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -49,7 +50,7 @@ interface Item {
   id: string;
   clientName: string;
   clientPhone: string | null;
-  clientLocale: "es" | "pt-BR";
+  clientLocale: AppLocale;
   reference: string | null;
   batchId: string;
   status: string;

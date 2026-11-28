@@ -4,6 +4,7 @@
  * gera um Pix (QR + copia e cola) do total e a mensagem de lembrete pronta (gentil ou firme)
  * para a oficina mandar pelo próprio WhatsApp. Nada é enviado sozinho.
  */
+import type { AppLocale } from "@/i18n/locales";
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -26,7 +27,7 @@ export type ChargeItem = {
   clientId: string;
   clientName: string;
   clientPhone: string | null;
-  clientLocale: "es" | "pt-BR";
+  clientLocale: AppLocale;
   reference: string | null;
   quantity: number | null;
   openCents: number;
