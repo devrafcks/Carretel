@@ -167,48 +167,51 @@ export async function listWorkers(tdb: TenantDb, includeInactive = false) {
 
 export async function productionBoard(tdb: TenantDb) {
   const today = todayISO();
-  const ws = await listWorkers(tdb);
-  const todayLogs = await tdb.query((db, s) =>
-    db
-      .select({ workerId: productionLogs.workerId, pieces: sql<number>`sum(${productionLogs.pieces})::int`, amount: sql<number>`sum(${productionLogs.amountCents})::int` })
-      .from(productionLogs)
-      .where(and(s(productionLogs), eq(productionLogs.workDate, today)))
-      .groupBy(productionLogs.workerId),
-  );
-  const pending = await tdb.query((db, s) =>
-    db
-      .select({ workerId: productionLogs.workerId, amount: sql<number>`sum(${productionLogs.amountCents})::int`, pieces: sql<number>`sum(${productionLogs.pieces})::int` })
-      .from(productionLogs)
-      .where(and(s(productionLogs), isNull(productionLogs.settlementId)))
-      .groupBy(productionLogs.workerId),
-  );
-  const adv = await tdb.query((db, s) =>
-    db
-      .select({ workerId: advances.workerId, amount: sql<number>`sum(${advances.amountCents})::int` })
-      .from(advances)
-      .where(and(s(advances), isNull(advances.settlementId)))
-      .groupBy(advances.workerId),
-  );
-  const openBatches = await tdb.query((db, s) =>
-    db
-      .select({ batch: batches, clientName: clients.name })
-      .from(batches)
-      .leftJoin(clients, and(eq(clients.id, batches.clientId), s(clients)))
-      .where(and(s(batches), inArray(batches.status, ["received", "in_production", "ready"])))
-      .orderBy(asc(batches.dueDate)),
-  );
+  // as consultas não dependem umas das outras (só as operações dependem dos cortes abertos)
+  const [ws, todayLogs, pending, adv, openBatches, recentSettlements] = await Promise.all([
+    listWorkers(tdb),
+    tdb.query((db, s) =>
+      db
+        .select({ workerId: productionLogs.workerId, pieces: sql<number>`sum(${productionLogs.pieces})::int`, amount: sql<number>`sum(${productionLogs.amountCents})::int` })
+        .from(productionLogs)
+        .where(and(s(productionLogs), eq(productionLogs.workDate, today)))
+        .groupBy(productionLogs.workerId),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ workerId: productionLogs.workerId, amount: sql<number>`sum(${productionLogs.amountCents})::int`, pieces: sql<number>`sum(${productionLogs.pieces})::int` })
+        .from(productionLogs)
+        .where(and(s(productionLogs), isNull(productionLogs.settlementId)))
+        .groupBy(productionLogs.workerId),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ workerId: advances.workerId, amount: sql<number>`sum(${advances.amountCents})::int` })
+        .from(advances)
+        .where(and(s(advances), isNull(advances.settlementId)))
+        .groupBy(advances.workerId),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ batch: batches, clientName: clients.name })
+        .from(batches)
+        .leftJoin(clients, and(eq(clients.id, batches.clientId), s(clients)))
+        .where(and(s(batches), inArray(batches.status, ["received", "in_production", "ready"])))
+        .orderBy(asc(batches.dueDate)),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ settlement: settlements, workerName: workers.name })
+        .from(settlements)
+        .innerJoin(workers, and(eq(workers.id, settlements.workerId), s(workers)))
+        .where(s(settlements))
+        .orderBy(desc(settlements.createdAt))
+        .limit(20),
+    ),
+  ]);
   const ops = openBatches.length
     ? await tdb.select(batchOperations, inArray(batchOperations.batchId, openBatches.map((b) => b.batch.id)))
     : [];
-  const recentSettlements = await tdb.query((db, s) =>
-    db
-      .select({ settlement: settlements, workerName: workers.name })
-      .from(settlements)
-      .innerJoin(workers, and(eq(workers.id, settlements.workerId), s(workers)))
-      .where(s(settlements))
-      .orderBy(desc(settlements.createdAt))
-      .limit(20),
-  );
   const by = <T extends { workerId: string }>(rows: T[]) => new Map(rows.map((r) => [r.workerId, r]));
   const t = by(todayLogs);
   const p = by(pending);
