@@ -19,38 +19,65 @@ import { settlementPeriod } from "@/lib/settlement";
 
 export async function dashboardSummary(tdb: TenantDb) {
   const today = todayISO();
-  const open = await tdb.select(receivables, notInArray(receivables.status, ["paid", "written_off"]));
-  const isAwaiting = (r: { status: string }) => r.status === "awaiting_confirmation";
-  const owedCents = open.filter((r) => !isAwaiting(r)).reduce((a, r) => a + (r.amountCents - r.paidCents), 0);
-  const awaitingCents = open.filter(isAwaiting).reduce((a, r) => a + (r.amountCents - r.paidCents), 0);
-  const inProd = await tdb.select(batches, inArray(batches.status, ["received", "in_production", "ready"]));
+  // Tudo em paralelo e só as colunas usadas (antes eram 7 idas ao banco em série, trazendo linhas inteiras).
+  const [open, inProd, pendingLogs, pendingAdv, totals] = await Promise.all([
+    tdb.query((db, s) =>
+      db
+        .select({ status: receivables.status, amountCents: receivables.amountCents, paidCents: receivables.paidCents, issuedOn: receivables.issuedOn })
+        .from(receivables)
+        .where(and(s(receivables), notInArray(receivables.status, ["paid", "written_off"]))),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ id: batches.id, reference: batches.reference, quantity: batches.quantity, dueDate: batches.dueDate })
+        .from(batches)
+        .where(and(s(batches), inArray(batches.status, ["received", "in_production", "ready"]))),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ amount: sql<number>`coalesce(sum(${productionLogs.amountCents}), 0)::int` })
+        .from(productionLogs)
+        .where(and(s(productionLogs), isNull(productionLogs.settlementId))),
+    ),
+    tdb.query((db, s) =>
+      db
+        .select({ amount: sql<number>`coalesce(sum(${advances.amountCents}), 0)::int` })
+        .from(advances)
+        .where(and(s(advances), isNull(advances.settlementId))),
+    ),
+    // as três contagens dos primeiros passos numa consulta só (agregado sempre devolve uma linha)
+    tdb.query((db, s) =>
+      db
+        .select({
+          batches: sql<number>`count(*)::int`,
+          clients: sql<number>`(select count(*)::int from ${clients} where ${s(clients)})`,
+          proofs: sql<number>`(select count(*)::int from ${deliveryProofs} where ${s(deliveryProofs)})`,
+        })
+        .from(batches)
+        .where(s(batches)),
+    ),
+  ]);
+  let owedCents = 0;
+  let awaitingCents = 0;
+  let awaiting = 0;
+  let oldestOpen = 0;
+  for (const r of open) {
+    const left = r.amountCents - r.paidCents;
+    if (r.status === "awaiting_confirmation") {
+      awaitingCents += left;
+      awaiting++;
+    } else {
+      owedCents += left;
+      oldestOpen = Math.max(oldestOpen, daysBetween(r.issuedOn, today));
+    }
+  }
   const piecesInProduction = inProd.reduce((a, b) => a + b.quantity, 0);
   const period = settlementPeriod(new Date(today + "T00:00:00Z"));
-  const pendingLogs = await tdb.query((db, s) =>
-    db
-      .select({ amount: sql<number>`coalesce(sum(${productionLogs.amountCents}), 0)::int` })
-      .from(productionLogs)
-      .where(and(s(productionLogs), isNull(productionLogs.settlementId))),
-  );
-  const pendingAdv = await tdb.query((db, s) =>
-    db
-      .select({ amount: sql<number>`coalesce(sum(${advances.amountCents}), 0)::int` })
-      .from(advances)
-      .where(and(s(advances), isNull(advances.settlementId))),
-  );
-  const totalBatches = await tdb.query((db, s) =>
-    db.select({ n: sql<number>`count(*)::int` }).from(batches).where(s(batches)),
-  );
-  const totalClients = await tdb.query((db, s) => db.select({ n: sql<number>`count(*)::int` }).from(clients).where(s(clients)));
-  const totalProofs = await tdb.query((db, s) => db.select({ n: sql<number>`count(*)::int` }).from(deliveryProofs).where(s(deliveryProofs)));
-  const oldestOpen = open
-    .filter((r) => r.status !== "awaiting_confirmation")
-    .reduce((m, r) => Math.max(m, daysBetween(r.issuedOn, today)), 0);
-  const awaiting = open.filter(isAwaiting).length;
   const dueSoon = inProd
     .filter((b) => b.dueDate && daysBetween(today, b.dueDate) <= 2)
     .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""))
     .slice(0, 3);
+  const n = totals[0];
   return {
     owedCents,
     awaitingCents,
@@ -61,9 +88,9 @@ export async function dashboardSummary(tdb: TenantDb) {
     piecesInProduction,
     payrollPendingCents: (pendingLogs[0]?.amount ?? 0) - (pendingAdv[0]?.amount ?? 0),
     period,
-    totalBatches: totalBatches[0]?.n ?? 0,
-    totalClients: totalClients[0]?.n ?? 0,
-    totalProofs: totalProofs[0]?.n ?? 0,
+    totalBatches: n?.batches ?? 0,
+    totalClients: n?.clients ?? 0,
+    totalProofs: n?.proofs ?? 0,
     dueSoon,
   };
 }
