@@ -22,6 +22,9 @@ export const APP_SEGMENTS = new Set([
   "notificaciones",
   "relatorios",
   "faccao",
+  "gastos",
+  "agenda",
+  "orcamentos",
   "admin",
 ]);
 
