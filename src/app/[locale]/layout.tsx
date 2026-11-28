@@ -5,6 +5,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Toaster } from "sonner";
 import { SeebPosition } from "@/components/app/seeb-position";
+import { VLibras } from "@/components/app/vlibras";
 import { routing } from "@/i18n/routing";
 import { fontSans, fontDisplay, fontMono, fontSerif } from "@/styles/fonts";
 import { ServiceWorkerRegister } from "@/components/app/sw-register";
@@ -76,6 +77,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <ServiceWorkerRegister />
           <ErrorReporter />
           <SeebPosition />
+          <VLibras />
         </div>
         <Script src={process.env.NEXT_PUBLIC_SEEB_WIDGET_URL ?? "https://seeb-widget.pages.dev/widget.js"} strategy="lazyOnload" />
       </body>

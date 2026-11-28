@@ -3,6 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const isDev = process.env.NODE_ENV !== "production";
 const seebOrigin = "https://seeb-widget.pages.dev";
+// VLibras (tradutor de Libras do governo): script, avatar 3D (WebAssembly) e dicionário em *.vlibras.gov.br
+const vlibras = "https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/";
 const neonAuthOrigin = (() => {
   try {
     return process.env.NEON_AUTH_BASE_URL ? new URL(process.env.NEON_AUTH_BASE_URL).origin : "";
@@ -13,11 +15,11 @@ const neonAuthOrigin = (() => {
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${seebOrigin}${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https://raw.githubusercontent.com https://*.public.blob.vercel-storage.com",
-  `connect-src 'self' https://*.public.blob.vercel-storage.com ${neonAuthOrigin}`.trim(),
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${seebOrigin} ${vlibras}${isDev ? " 'unsafe-eval'" : ""}`,
+  `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${vlibras}`,
+  `font-src 'self' https://fonts.gstatic.com data: ${vlibras}`,
+  `img-src 'self' data: blob: https://raw.githubusercontent.com https://*.public.blob.vercel-storage.com ${vlibras}`,
+  `connect-src 'self' https://*.public.blob.vercel-storage.com ${vlibras} ${neonAuthOrigin}`.trim(),
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
