@@ -11,12 +11,28 @@ import { appUrl } from "@/config/brand";
 import { legal } from "@/config/legal";
 import { codeEmailHtml, codeEmailText } from "./email-template";
 import { logError } from "@/server/log";
+import { isAppLocale, type AppLocale } from "@/i18n/locales";
 
-const SUBJECT: Record<string, Record<"pt-BR" | "es", string>> = {
-  "forget-password": { "pt-BR": "Seu código para trocar a senha", es: "Su código para cambiar la contraseña" },
-  "sign-in": { "pt-BR": "Seu código de acesso", es: "Su código de acceso" },
-  "email-verification": { "pt-BR": "Confirme seu e-mail", es: "Confirme su correo" },
+const SUBJECT: Record<string, Record<AppLocale, string>> = {
+  "forget-password": { "pt-BR": "Seu código para trocar a senha", es: "Su código para cambiar la contraseña", en: "Your code to change your password", fr: "Votre code pour changer de mot de passe", ko: "비밀번호 변경 코드" },
+  "sign-in": { "pt-BR": "Seu código de acesso", es: "Su código de acceso", en: "Your sign-in code", fr: "Votre code d'accès", ko: "로그인 코드" },
+  "email-verification": { "pt-BR": "Confirme seu e-mail", es: "Confirme su correo", en: "Confirm your email", fr: "Confirmez votre e-mail", ko: "이메일을 확인하세요" },
 };
+
+/** Idioma de quem pediu o código: cookie do next-intl (NEXT_LOCALE) ou o idioma do endereço de onde veio o pedido. */
+export async function requestLocale(): Promise<AppLocale> {
+  try {
+    const { cookies, headers } = await import("next/headers");
+    const fromCookie = (await cookies()).get("NEXT_LOCALE")?.value;
+    if (isAppLocale(fromCookie)) return fromCookie;
+    const ref = (await headers()).get("referer");
+    const seg = ref ? new URL(ref).pathname.split("/")[1] : undefined;
+    if (isAppLocale(seg)) return seg;
+  } catch {
+    /* fora de uma requisição (script ou teste) */
+  }
+  return "pt-BR";
+}
 
 let transport: nodemailer.Transporter | null = null;
 function smtp(): nodemailer.Transporter | null {
@@ -40,7 +56,8 @@ export function emailEnabled(): boolean {
   return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
 }
 
-export async function sendAuthCode(email: string, otp: string, type: string, locale: "pt-BR" | "es" = "pt-BR") {
+export async function sendAuthCode(email: string, otp: string, type: string, locale?: AppLocale) {
+  locale ??= await requestLocale();
   const subject = SUBJECT[type]?.[locale] ?? SUBJECT["forget-password"]![locale];
   const t = smtp();
   if (!t) {
