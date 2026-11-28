@@ -2,7 +2,7 @@
  * Lucro real do mês (puro, sem banco): o que entrou (pagamentos recebidos) menos o que saiu
  * (mão de obra produzida no mês + gastos do taller). Tudo em centavos inteiros.
  */
-import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/db/schema";
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/lib/expense-categories";
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 

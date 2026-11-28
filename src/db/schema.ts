@@ -17,6 +17,7 @@ import {
   primaryKey,
   customType,
 } from "drizzle-orm/pg-core";
+import { EXPENSE_CATEGORIES } from "../lib/expense-categories";
 
 /* Tipos auxiliares */
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -335,8 +336,7 @@ export const outsourceReturns = pgTable(
 );
 
 /* ─────────────── Gastos do taller (plano completo): base do lucro real do mês ─────────────── */
-export const EXPENSE_CATEGORIES = ["rent", "energy", "supplies", "maintenance", "transport", "taxes", "other"] as const;
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export { EXPENSE_CATEGORIES, type ExpenseCategory } from "../lib/expense-categories";
 
 export const expenses = pgTable(
   "expenses",

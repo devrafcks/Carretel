@@ -11,7 +11,7 @@ import {
   IconListCheck, IconLock, IconLogout, IconMenu2, IconMicrophone, IconMicrophoneOff, IconMinus, IconMoon,
   IconPackage, IconPencil, IconPlus, IconQrcode, IconRefresh, IconScale, IconScissors, IconShield, IconShieldCheck,
   IconSparkles, IconSun, IconTrash, IconTrendingDown, IconTrendingUp, IconTruckDelivery, IconUserPlus, IconUsers,
-  IconUserX, IconWallet, IconWifi, IconX, IconLayoutGrid, IconChartBar, IconSearch, IconSettings, IconHelpCircle, IconUsersGroup, IconWifiOff, IconBell, IconBellRinging, IconChecks, IconCalendarDue, IconLanguage, IconKeyboard, IconContrast, IconHandFinger, IconBuildingStore, IconVolume, IconHeart, IconLogin2, IconKey, IconMail,
+  IconUserX, IconWallet, IconWifi, IconX, IconLayoutGrid, IconChartBar, IconSearch, IconSettings, IconHelpCircle, IconUsersGroup, IconWifiOff, IconBell, IconBellRinging, IconChecks, IconCalendarDue, IconLanguage, IconKeyboard, IconContrast, IconHandFinger, IconBuildingStore, IconVolume, IconHeart, IconLogin2, IconKey, IconMail, IconChevronLeft, IconReceipt2, IconCalendarEvent, IconFileInvoice, IconGauge, IconSend,
   type Icon as TablerIcon,
   type IconProps,
 } from "@tabler/icons-react";
@@ -105,3 +105,9 @@ export const Heart = soft(IconHeart, "Heart");
 export const LogIn = soft(IconLogin2, "LogIn");
 export const KeyRound = soft(IconKey, "KeyRound");
 export const Mail = soft(IconMail, "Mail");
+export const ChevronLeft = soft(IconChevronLeft, "ChevronLeft");
+export const Receipt = soft(IconReceipt2, "Receipt");
+export const CalendarEvent = soft(IconCalendarEvent, "CalendarEvent");
+export const FileInvoice = soft(IconFileInvoice, "FileInvoice");
+export const Gauge = soft(IconGauge, "Gauge");
+export const Send = soft(IconSend, "Send");
