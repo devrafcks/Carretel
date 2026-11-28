@@ -211,15 +211,19 @@ export async function payrollWeekly(tdb: TenantDb, weeks = 8) {
 
 /** Situação dos comprovantes dos últimos 90 dias. */
 export async function proofOutcomes(tdb: TenantDb) {
-  const rows = await tdb.select(deliveryProofs, gte(deliveryProofs.createdAt, new Date(Date.now() - 90 * 86_400_000)));
-  const o = { confirmed: 0, awaiting: 0, disputed: 0, revoked: 0 };
-  for (const p of rows) {
-    if (p.revokedAt) o.revoked++;
-    else if (p.disputedAt) o.disputed++;
-    else if (p.confirmedAt) o.confirmed++;
-    else o.awaiting++;
-  }
-  return o;
+  // contado no banco: antes trazia cada comprovante inteiro (com o snapshot) só para somar
+  const [r] = await tdb.query((db, s) =>
+    db
+      .select({
+        revoked: sql<number>`count(*) filter (where ${deliveryProofs.revokedAt} is not null)::int`,
+        disputed: sql<number>`count(*) filter (where ${deliveryProofs.revokedAt} is null and ${deliveryProofs.disputedAt} is not null)::int`,
+        confirmed: sql<number>`count(*) filter (where ${deliveryProofs.revokedAt} is null and ${deliveryProofs.disputedAt} is null and ${deliveryProofs.confirmedAt} is not null)::int`,
+        awaiting: sql<number>`count(*) filter (where ${deliveryProofs.revokedAt} is null and ${deliveryProofs.disputedAt} is null and ${deliveryProofs.confirmedAt} is null)::int`,
+      })
+      .from(deliveryProofs)
+      .where(and(s(deliveryProofs), gte(deliveryProofs.createdAt, new Date(Date.now() - 90 * 86_400_000)))),
+  );
+  return { confirmed: r?.confirmed ?? 0, awaiting: r?.awaiting ?? 0, disputed: r?.disputed ?? 0, revoked: r?.revoked ?? 0 };
 }
 
 /** Entregas no prazo x atrasadas (primeiro comprovante x data combinada do corte). */

@@ -449,8 +449,14 @@ export async function createAdjustmentCore(ctx: Ctx, settlementId: string, amoun
 
 /* ───── Entrega e prova ───── */
 async function deliveredSoFar(ctx: Ctx, batchId: string): Promise<number> {
-  const rows = await ctx.tdb.select(deliveryProofs, and(eq(deliveryProofs.batchId, batchId), isNull(deliveryProofs.revokedAt)));
-  return rows.reduce((a, p) => a + p.quantity, 0);
+  // soma no banco (antes trazia os comprovantes inteiros, com snapshot e fotos, só para somar a quantidade)
+  const [r] = await ctx.tdb.query((db, s) =>
+    db
+      .select({ n: sql<number>`coalesce(sum(${deliveryProofs.quantity}), 0)::int` })
+      .from(deliveryProofs)
+      .where(and(s(deliveryProofs), eq(deliveryProofs.batchId, batchId), isNull(deliveryProofs.revokedAt))),
+  );
+  return r?.n ?? 0;
 }
 
 export async function registerDeliveryCore(ctx: Ctx, v: DeliveryInput, previousProofId?: string) {
