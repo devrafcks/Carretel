@@ -7,6 +7,7 @@ import {
   CircleCheck,
   Mic,
   Plus,
+  Minus,
   QrCode,
   MessageCircle,
   LayoutGrid,
@@ -14,6 +15,11 @@ import {
   Wallet,
   ChartBar,
   Scissors,
+  FileInvoice,
+  Receipt,
+  CalendarEvent,
+  Sparkles,
+  ShieldCheck,
 } from "@/components/icons";
 import { Link } from "@/i18n/navigation";
 import { Reveal, CountUp } from "@/components/motion/reveal";
@@ -27,6 +33,28 @@ import { pricingOffer } from "@/server/billing";
 /** A seção de preços mostra as vagas de fundador que sobram: refaz a página a cada 5 minutos. */
 export const revalidate = 300;
 
+/** "(novo)" / "(nuevo)" no fim do item vira o selo "Novo". */
+const NEW_RE = /\s*\((novo|nuevo)\)$/i;
+
+/** Célula da tabela grátis x completo: "yes"/"no" viram ícone (com texto para leitor de tela). */
+function CompareCell({ v, yes, no }: { v: string; yes: string; no: string }) {
+  if (v === "yes")
+    return (
+      <>
+        <Check aria-hidden="true" className="mx-auto size-5 text-vivid-strong" stroke={2} />
+        <span className="sr-only">{yes}</span>
+      </>
+    );
+  if (v === "no")
+    return (
+      <>
+        <Minus aria-hidden="true" className="mx-auto size-5 text-muted-foreground/60" />
+        <span className="sr-only">{no}</span>
+      </>
+    );
+  return <>{v}</>;
+}
+
 const pill = "group inline-flex min-h-13 items-center justify-center gap-2 rounded-full px-7 text-base font-medium transition-colors";
 const kicker = "inline-flex items-center gap-2 text-sm text-muted-foreground";
 
@@ -39,6 +67,8 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
   const t = await getTranslations("landing");
   const tc = await getTranslations("common");
   const features = t.raw("planFeatures") as string[];
+  const freeFeatures = t.raw("freeFeatures") as string[];
+  const compareRows = t.raw("compareRows") as [string, string, string][];
   const faq = t.raw("faq") as [string, string][];
   const shot = (name: string) => `/screenshots/${name}${locale === "pt-BR" ? "-pt" : ""}.png?v=3`;
   const dot = <span className="size-2 rounded-full bg-vivid" aria-hidden="true" />;
@@ -393,6 +423,79 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
         </div>
       </section>
 
+      {/* ───────── NOVO NO PLANO COMPLETO ───────── */}
+      <section id="novidades" className="scroll-mt-20 pb-20 sm:pb-28">
+        <div className="container-wide">
+          <Reveal className="max-w-4xl">
+            <p className={kicker}>
+              {dot}
+              {t("proKicker")}
+            </p>
+            <h2 className="text-hero mt-4 text-4xl sm:text-6xl">
+              {t("proTitleA")} <span className="text-vivid-strong">{t("proTitleB")}</span>
+            </h2>
+            <p className="mt-5 max-w-xl text-lg text-muted-foreground">{t("proLead")}</p>
+          </Reveal>
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            <Reveal>
+              <article className="flex h-full flex-col rounded-[2rem] bg-ink p-7 text-primary-foreground">
+                <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-sun text-ink">
+                  <FileInvoice aria-hidden="true" className="size-6" />
+                </span>
+                <h3 className="mt-5 text-2xl font-medium">{t("pro1Title")}</h3>
+                <p className="mt-2 text-primary-foreground/70">{t("pro1Body")}</p>
+                <div className="mt-auto pt-6" aria-hidden="true">
+                  <div className="flex items-center gap-3 rounded-2xl bg-primary-foreground/10 px-4 py-3">
+                    <CircleCheck className="size-6 shrink-0 text-sun" />
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{t("pro1Demo")}</p>
+                      <p className="text-sm text-primary-foreground/70 tabular-money">300 × R$ 3,20 · R$ 960,00</p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delay={120}>
+              <article className="flex h-full flex-col rounded-[2rem] border border-ink/[0.06] bg-card p-7 shadow-soft">
+                <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                  <Receipt aria-hidden="true" className="size-6" />
+                </span>
+                <h3 className="mt-5 text-2xl font-medium">{t("pro2Title")}</h3>
+                <p className="mt-2 text-muted-foreground">{t("pro2Body")}</p>
+                <div className="mt-auto pt-6" aria-hidden="true">
+                  <div className="rounded-2xl bg-mint-soft px-4 py-3">
+                    <p className="text-sm text-muted-foreground">{t("pro2Demo")}</p>
+                    <p className="text-3xl font-light tabular-money">R$ 4.515,00</p>
+                    <SplitBar className="mt-3" pct={36} />
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delay={240}>
+              <article className="flex h-full flex-col rounded-[2rem] border border-ink/[0.06] bg-card p-7 shadow-soft">
+                <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                  <CalendarEvent aria-hidden="true" className="size-6" />
+                </span>
+                <h3 className="mt-5 text-2xl font-medium">{t("pro3Title")}</h3>
+                <p className="mt-2 text-muted-foreground">{t("pro3Body")}</p>
+                <div className="mt-auto pt-6" aria-hidden="true">
+                  <div className="flex items-center gap-3 rounded-2xl border border-mint-200 bg-mint-50 px-4 py-3">
+                    <span className="size-2.5 shrink-0 rounded-full bg-vivid" />
+                    <p className="min-w-0 truncate font-medium">{t("pro3Demo")}</p>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          </div>
+          <div className="mt-8 flex justify-center">
+            <Link href="#precios" className={cn(pill, "bg-primary text-primary-foreground hover:bg-primary/85")}>
+              <Sparkles aria-hidden="true" className="size-5" />
+              {t("proCta")}
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* ───────── PREÇOS ───────── */}
       <section id="precios" className="scroll-mt-20 bg-card py-20 sm:py-28">
         <div className="container-wide">
@@ -412,7 +515,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
                 <p className="mt-3 text-5xl font-light">{t("planFreePrice")}</p>
                 <p className="mt-1 text-muted-foreground">{t("planFreeNote")}</p>
                 <ul className="mt-7 space-y-3">
-                  {features.slice(0, 4).map((f) => (
+                  {freeFeatures.map((f) => (
                     <li key={f} className="flex gap-3">
                       <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-vivid-strong" stroke={2} />
                       {f}
@@ -445,12 +548,18 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
                   </div>
                 ) : null}
                 <ul className="mt-7 space-y-3">
-                  {features.map((f) => (
-                    <li key={f} className="flex gap-3">
-                      <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-sun" stroke={2} />
-                      {f}
-                    </li>
-                  ))}
+                  {features.map((f) => {
+                    const isNew = NEW_RE.test(f);
+                    return (
+                      <li key={f} className="flex gap-3">
+                        <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-sun" stroke={2} />
+                        <span>
+                          {f.replace(NEW_RE, "")}
+                          {isNew ? <span className="ml-2 inline-flex rounded-full bg-sun px-2 py-0.5 align-middle text-[0.6875rem] font-medium text-ink">{t("proNewTag")}</span> : null}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
                 <Link href="/assinar" className={cn(pill, "mt-9 w-full bg-sun text-ink hover:bg-mint-200")}>
                   {t("planProCta")}
@@ -482,6 +591,47 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
               </div>
             </div>
           </div>
+
+          {/* grátis x completo: o que muda ao assinar */}
+          <Reveal className="mx-auto mt-14 max-w-[56rem]">
+            <h3 className="text-center text-2xl font-medium">{t("compareTitle2")}</h3>
+            <div className="mt-6 overflow-hidden rounded-[2rem] border border-ink/[0.08] bg-background">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-ink/[0.08] text-sm text-muted-foreground">
+                    <th scope="col" className="px-5 py-4 font-normal sm:px-7">
+                      <span className="sr-only">{t("pricingKicker")}</span>
+                    </th>
+                    <th scope="col" className="px-3 py-4 text-center font-normal">
+                      {t("compareFree")}
+                    </th>
+                    <th scope="col" className="bg-ink px-3 py-4 text-center font-medium text-primary-foreground">
+                      {t("comparePro")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ink/[0.06]">
+                  {compareRows.map(([label, free, pro]) => (
+                    <tr key={label}>
+                      <th scope="row" className="px-5 py-3.5 font-normal sm:px-7">
+                        {label}
+                      </th>
+                      <td className="px-3 py-3.5 text-center text-sm text-muted-foreground">
+                        <CompareCell v={free} yes={t("compareYes")} no={t("compareNo")} />
+                      </td>
+                      <td className="bg-ink/[0.03] px-3 py-3.5 text-center text-sm font-medium">
+                        <CompareCell v={pro} yes={t("compareYes")} no={t("compareNo")} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-5 inline-flex w-full items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+              <ShieldCheck aria-hidden="true" className="size-4 text-vivid-strong" />
+              {t("guarantee")}
+            </p>
+          </Reveal>
         </div>
       </section>
 

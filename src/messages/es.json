@@ -222,16 +222,15 @@
     "planProCta": "Empezar ahora",
     "planProBadge": "Recomendado",
     "planFeatures": [
-      "Cortes con foto, grade y precio",
-      "Comprobante con aceptación del cliente",
-      "Cobros por WhatsApp con Pix",
-      "Producción, adelantos y pago semanal",
-      "Calculadora de precio justo",
-      "Exportar sus datos cuando quiera",
+      "Cortes, clientes y equipo sin límite",
+      "Presupuesto con aceptación por WhatsApp (nuevo)",
+      "Ganancia real del mes con sus gastos (nuevo)",
+      "Agenda de entregas con previsión (nuevo)",
+      "Informes y gráficos del mes",
       "Pago por pieza con el valor de cada costurera",
       "Facción: lo que salió y lo que volvió",
-      "Recordatorio de cobro listo, amable o firme",
-      "Informes y gráficos del mes (PRO)"
+      "Cobro agrupado por período con Pix",
+      "Exportar sus datos cuando quiera"
     ],
     "faqTitle": "Preguntas frecuentes",
     "faq": [
@@ -245,7 +244,15 @@
       ],
       [
         "¿Mi cliente necesita instalar algo?",
-        "No. Recibe un enlace por WhatsApp, abre en el navegador y toca “Confirmo el recibimiento”."
+        "No. Recibe un enlace por WhatsApp, lo abre en el navegador y confirma. Vale para el comprobante y para el presupuesto."
+      ],
+      [
+        "¿Cómo calcula Carretel la ganancia del mes?",
+        "Toma lo que usted cobró, descuenta la producción anotada del equipo y los gastos que anotó (alquiler, luz, hilo…). El gasto fijo se repite con un toque."
+      ],
+      [
+        "¿La agenda sabe cuándo queda listo el corte?",
+        "Usa el promedio de piezas que su equipo anotó en las últimas semanas y ordena la fila por plazo. Cuanto más anota, más acierta."
       ],
       [
         "¿El app toca mi dinero?",
@@ -298,7 +305,76 @@
     "annualCta": "Suscribirse al anual",
     "annualAll": "Todo del plan completo",
     "annualMethods": "No se renueva solo: usted decide al final del año",
-    "annualDiscount": "12 mensualidades con {pct}% de descuento"
+    "annualDiscount": "12 mensualidades con {pct}% de descuento",
+    "freeFeatures": [
+      "3 cortes o 14 días para probar",
+      "Hasta 3 clientes y 3 personas en el equipo",
+      "Comprobante con aceptación y cobro con Pix",
+      "Calculadora de precio justo"
+    ],
+    "proNewTag": "Nuevo",
+    "proKicker": "Nuevo en el plan completo",
+    "proTitleA": "Cierre, entregue y sepa",
+    "proTitleB": "cuánto le quedó.",
+    "proLead": "Tres herramientas nuevas para crecer sin perder el control.",
+    "pro1Title": "Presupuesto con aceptación",
+    "pro1Body": "Mande el precio por WhatsApp. El cliente acepta con un toque, queda registrado y se convierte en corte al instante.",
+    "pro1Demo": "Carlos aceptó el presupuesto",
+    "pro2Title": "Ganancia real del mes",
+    "pro2Body": "Anote alquiler, luz e hilo. Carretel descuenta la mano de obra y muestra cuánto quedó de verdad.",
+    "pro2Demo": "Quedó en el mes",
+    "pro3Title": "Agenda con previsión",
+    "pro3Body": "Al ritmo de su equipo, vea cuándo queda listo cada corte y sepa antes de aceptar si llega a tiempo.",
+    "pro3Demo": "Listo el jueves · 2 días de margen",
+    "proCta": "Liberar en el plan completo",
+    "compareTitle2": "¿Gratis o completo?",
+    "compareFree": "Gratis",
+    "comparePro": "Completo",
+    "compareRows": [
+      [
+        "Cortes",
+        "3 o 14 días",
+        "Sin límite"
+      ],
+      [
+        "Clientes y equipo",
+        "Hasta 3 cada uno",
+        "Sin límite"
+      ],
+      [
+        "Comprobante con aceptación y Pix",
+        "yes",
+        "yes"
+      ],
+      [
+        "Presupuesto con aceptación",
+        "no",
+        "yes"
+      ],
+      [
+        "Ganancia real del mes",
+        "no",
+        "yes"
+      ],
+      [
+        "Agenda con previsión de entrega",
+        "no",
+        "yes"
+      ],
+      [
+        "Informes y gráficos",
+        "no",
+        "yes"
+      ],
+      [
+        "Pago por pieza y facción",
+        "no",
+        "yes"
+      ]
+    ],
+    "compareYes": "Incluido",
+    "compareNo": "No incluido",
+    "guarantee": "7 días para arrepentirse, con el dinero de vuelta."
   },
   "pricing": {
     "title": "Un plan, un precio",
@@ -449,7 +525,14 @@
     "stepProofDesc": "Al entregar, el cliente confirma por WhatsApp.",
     "greetingMorning": "Buenos días, {name}",
     "greetingAfternoon": "Buenas tardes, {name}",
-    "greetingEvening": "Buenas noches, {name}"
+    "greetingEvening": "Buenas noches, {name}",
+    "proCardTitle": "Haga más con el plan completo",
+    "proCardLead": "Tres herramientas nuevas para cerrar más cortes y saber cuánto le queda.",
+    "proCardQuotes": "Presupuesto con aceptación por WhatsApp",
+    "proCardProfit": "Ganancia real del mes",
+    "proCardAgenda": "Agenda con previsión de entrega",
+    "proCardCta": "Ver el plan completo",
+    "proCardPrice": "{amount}/mes, sin permanencia"
   },
   "batch": {
     "newTitle": "Nuevo corte",
@@ -1290,7 +1373,9 @@
     "renewTitle": "Renueve su plan anual",
     "renewLead": "12 meses más, sumados a los días que todavía le quedan.",
     "pixDefaultBadge": "Menor comisión",
-    "doneValidUntil": "Válido hasta"
+    "doneValidUntil": "Válido hasta",
+    "newTitle": "Nuevo en el plan completo",
+    "includedTitle": "También incluido"
   },
   "plan": {
     "title": "Su plan",
