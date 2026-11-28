@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { SeebPosition } from "@/components/app/seeb-position";
 import { VLibras } from "@/components/app/vlibras";
 import { routing } from "@/i18n/routing";
+import { LOCALES } from "@/i18n/locales";
 import { fontSans, fontDisplay, fontMono, fontSerif } from "@/styles/fonts";
 import { ServiceWorkerRegister } from "@/components/app/sw-register";
 import { ErrorReporter } from "@/components/app/error-reporter";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("description"),
     applicationName: "Carretel",
     appleWebApp: { capable: true, title: "Carretel", statusBarStyle: "default" },
-    alternates: { languages: { es: "/es", "pt-BR": "/pt-BR" } },
+    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
     formatDetection: { telephone: false },
   };
 }

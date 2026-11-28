@@ -1,4 +1,5 @@
 /** Dinheiro sempre em centavos inteiros. Formatação só na borda. */
+import { intlLocale } from "@/i18n/locales";
 export type Cents = number;
 
 export function assertCents(v: number): Cents {
@@ -11,7 +12,7 @@ export function formatBRL(cents: Cents, locale: string = "pt-BR"): string {
   const key = locale;
   let f = formatters.get(key);
   if (!f) {
-    f = new Intl.NumberFormat(locale === "es" ? "es-BO" : "pt-BR", { style: "currency", currency: "BRL" });
+    f = new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "BRL" });
     formatters.set(key, f);
   }
   // Normaliza para "R$" (alguns ICUs em es usam "BRL")

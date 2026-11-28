@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LocaleSwitch } from "@/components/app/locale-switch";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CircleCheck, Clock, Link2Off, TriangleAlert } from "@/components/icons";
 import { findQuoteByToken, hitRateLimit, markQuoteViewed, notifyWorkshop } from "@/db/public";
@@ -23,11 +25,10 @@ export default async function QuotePublicPage({ params }: { params: Promise<{ lo
   const meta = await requestMeta();
   const limited = await hitRateLimit(`quoteview:${meta.ip ?? "-"}`, 120, 600);
   const r = limited ? null : await findQuoteByToken(token);
-  const other = locale === "es" ? "pt-BR" : "es";
 
   if (limited || !r) {
     return (
-      <Shell other={other} token={token} title={t("title")}>
+      <Shell title={t("title")}>
         <Card className="p-6 text-center">
           <Link2Off aria-hidden="true" className="mx-auto size-10 text-muted-foreground" />
           <p className="mt-3 text-lg font-semibold">{limited ? t("rateLimited") : t("invalid")}</p>
@@ -57,7 +58,7 @@ export default async function QuotePublicPage({ params }: { params: Promise<{ lo
   ];
 
   return (
-    <Shell other={other} token={token} title={t("title")}>
+    <Shell title={t("title")}>
       <Card className="anim-rise ficha-corner rounded-3xl p-6">
         <p className="text-muted-foreground">{t("from")}</p>
         <h1 className="font-display text-2xl font-bold">{workshop.name}</h1>
@@ -103,7 +104,7 @@ export default async function QuotePublicPage({ params }: { params: Promise<{ lo
   );
 }
 
-function Shell({ children, other, token, title }: { children: React.ReactNode; other: string; token: string; title: string }) {
+function Shell({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-border bg-background">
@@ -113,9 +114,9 @@ function Shell({ children, other, token, title }: { children: React.ReactNode; o
             <span className="font-display text-lg font-extrabold text-foreground">Carretel</span>
             <span className="sr-only">{title}</span>
           </span>
-          <a href={`/${other}/o/${token}`} lang={other} className="inline-flex min-h-12 items-center rounded-full border border-ink/15 bg-card px-4 font-bold shadow-soft">
-            {other === "es" ? "Español" : "Português"}
-          </a>
+          <Suspense fallback={null}>
+            <LocaleSwitch />
+          </Suspense>
         </div>
       </header>
       <main id="conteudo" className="mx-auto max-w-xl space-y-4 px-4 py-5">

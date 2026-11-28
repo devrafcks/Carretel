@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LocaleSwitch } from "@/components/app/locale-switch";
 import { sortSizes } from "@/lib/utils";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CircleCheck, TriangleAlert, Link2Off } from "@/components/icons";
@@ -25,9 +27,8 @@ export default async function ProofPage({ params }: { params: Promise<{ locale: 
   const meta = await requestMeta();
   const limited = await hitRateLimit(`proofview:${meta.ip ?? "-"}`, 120, 600);
   const r = limited ? null : await findProofByToken(token);
-  const other = locale === "es" ? "pt-BR" : "es";
 
-  const shell = { title: t("proof.titleFor"), other, token };
+  const shell = { title: t("proof.titleFor") };
 
   if (limited) {
     return (
@@ -197,7 +198,7 @@ export default async function ProofPage({ params }: { params: Promise<{ locale: 
   );
 }
 
-function ProofShell({ children, title, other, token }: { children: React.ReactNode; title: string; other: string; token: string }) {
+function ProofShell({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-border bg-background">
@@ -207,9 +208,9 @@ function ProofShell({ children, title, other, token }: { children: React.ReactNo
             <span className="font-display text-lg font-extrabold text-foreground">Carretel</span>
             <span className="sr-only">{title}</span>
           </span>
-          <a href={`/${other}/c/${token}`} lang={other} className="inline-flex min-h-12 items-center rounded-full border border-ink/15 bg-card px-4 font-bold shadow-soft">
-            {other === "es" ? "Español" : "Português"}
-          </a>
+          <Suspense fallback={null}>
+            <LocaleSwitch />
+          </Suspense>
         </div>
       </header>
       <main id="conteudo" className="mx-auto max-w-xl space-y-4 px-4 py-5">

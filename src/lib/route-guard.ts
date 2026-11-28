@@ -4,7 +4,8 @@
  * continua no servidor: requireWorkshop + requireWrite/requireOwner + tenantDb em toda ação e rota.
  */
 
-export const LOCALES = ["es", "pt-BR"] as const;
+export { LOCALES } from "@/i18n/locales";
+import { LOCALES } from "@/i18n/locales";
 
 /** Páginas que só existem para quem está logado. */
 export const APP_SEGMENTS = new Set([

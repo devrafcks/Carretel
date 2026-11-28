@@ -147,7 +147,7 @@
     "mathTitle": "La cuenta es simple",
     "mathBody": "Un corte de 300 piezas a R$ 3,00 vale R$ 900,00. Evitar un solo calote así paga más de dos años del plan.",
     "mathNote": "Ejemplo aritmético con datos ficticios.",
-    "langTitle": "En español y en portugués",
+    "langTitle": "En cinco idiomas",
     "langBody": "Cambie de idioma con un toque. El comprobante sale en el idioma de su cliente.",
     "offlineTitle": "Funciona con señal débil",
     "offlineBody": "Lo que anota sin señal queda guardado en el celular y se envía solo cuando vuelve el 4G.",
@@ -172,7 +172,7 @@
     "titleB": "Registre, compruebe y cobre.",
     "trust1": "Sin CNPJ",
     "trust2": "Funciona sin señal",
-    "trust3": "Español y Português",
+    "trust3": "5 idiomas",
     "trust4": "{amount}/mes",
     "floatConfirm": "Carlos confirmó la entrega",
     "floatConfirmTime": "hoy · 10:32",
@@ -263,8 +263,8 @@
         "Sí, en la pantalla Cuenta, en 3 toques. Si cancela, sus datos siguen disponibles para ver y exportar."
       ],
       [
-        "¿Sirve en español y en portugués?",
-        "Sí. Usted cambia el idioma con un toque y el comprobante sale en el idioma de su cliente."
+        "¿En qué idiomas funciona?",
+        "Español, portugués, inglés, francés y coreano. Cambia con un toque; el comprobante y el presupuesto se abren en el idioma de su cliente."
       ]
     ],
     "finalA": "Deje el cuaderno.",

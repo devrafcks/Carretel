@@ -403,7 +403,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
             {(
               [
                 [20, "", t("fact1Label")],
-                [2, "", t("fact2Label")],
+                [5, "", t("fact2Label")],
                 [0, "", t("fact3Label")],
                 [35, "R$ ", t("fact4Label")],
               ] as const

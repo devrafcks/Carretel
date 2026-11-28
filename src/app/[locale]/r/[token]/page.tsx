@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LocaleSwitch } from "@/components/app/locale-switch";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CircleCheck, Clock } from "@/components/icons";
 import { findSettlementByToken, hitRateLimit } from "@/db/public";
@@ -21,7 +23,6 @@ export default async function ReceiptPage({ params }: { params: Promise<{ locale
   const meta = await requestMeta();
   const limited = await hitRateLimit(`receipt:${meta.ip ?? "-"}`, 120, 600);
   const r = limited ? null : await findSettlementByToken(token);
-  const other = locale === "es" ? "pt-BR" : "es";
 
   return (
     <div className="min-h-dvh">
@@ -31,9 +32,9 @@ export default async function ReceiptPage({ params }: { params: Promise<{ locale
             <BrandMark />
             <span className="font-display text-lg font-semibold text-foreground">{t("receipt.title")}</span>
           </span>
-          <a href={`/${other}/r/${token}`} lang={other} className="inline-flex min-h-12 items-center rounded-full border border-ink/15 bg-card px-4 font-bold shadow-soft">
-            {other === "es" ? "Español" : "Português"}
-          </a>
+          <Suspense fallback={null}>
+            <LocaleSwitch />
+          </Suspense>
         </div>
       </header>
       <main id="conteudo" className="mx-auto max-w-xl space-y-4 px-4 py-5">
