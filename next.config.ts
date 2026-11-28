@@ -56,8 +56,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
-        // Link público de prova e recibo do costureiro: sem referer e fora dos buscadores
-        source: "/:locale/(c|r)/:token*",
+        // Links públicos (prova, recibo do costureiro e orçamento): sem referer e fora dos buscadores
+        source: "/:locale/(c|r|o)/:token*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
