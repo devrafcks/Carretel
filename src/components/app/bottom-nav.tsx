@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
-import { Home, Scissors, Wallet, Menu, Plus, Calculator, Users, Package, Team, CreditCard, Help, Sparkles, Shield, ChartBar, Truck, Lock } from "@/components/icons";
+import { Home, Scissors, Wallet, Menu, Plus, Calculator, Users, Package, Team, CreditCard, Help, Sparkles, Shield, ChartBar, Truck, Lock, Receipt } from "@/components/icons";
 import type { AppIcon } from "@/components/icons";
 import { BrandLockup } from "@/components/brand/mark";
 import { cn } from "@/lib/utils";
@@ -63,7 +63,7 @@ export function BottomNav() {
   );
 }
 
-type NavKey = "hoy" | "lotes" | "produccion" | "cobros" | "clients" | "team" | "outsource" | "calc" | "reports" | "account" | "help";
+type NavKey = "hoy" | "lotes" | "produccion" | "cobros" | "clients" | "team" | "outsource" | "calc" | "reports" | "expenses" | "account" | "help";
 type Item = { href: string; key: NavKey; icon: AppIcon; match: (path: string, tab: string | null) => boolean; pro?: boolean };
 
 const starts = (p: string) => (path: string) => path === p || path.startsWith(p + "/");
@@ -90,6 +90,7 @@ const groups: { label: "groupDay" | "groupPeople" | "groupTools"; items: Item[] 
     label: "groupTools",
     items: [
       { href: "/calculadora", key: "calc", icon: Calculator, match: starts("/calculadora") },
+      { href: "/gastos", key: "expenses", icon: Receipt, match: starts("/gastos"), pro: true },
       { href: "/relatorios", key: "reports", icon: ChartBar, match: starts("/relatorios"), pro: true },
     ],
   },
