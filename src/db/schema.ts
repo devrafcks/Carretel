@@ -334,6 +334,29 @@ export const outsourceReturns = pgTable(
   (t) => [index("outsource_returns_ws_shipment_idx").on(t.workshopId, t.shipmentId)],
 );
 
+/* ─────────────── Gastos do taller (plano completo): base do lucro real do mês ─────────────── */
+export const EXPENSE_CATEGORIES = ["rent", "energy", "supplies", "maintenance", "transport", "taxes", "other"] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export const expenses = pgTable(
+  "expenses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workshopId: uuid("workshop_id")
+      .notNull()
+      .references(() => workshops.id, { onDelete: "cascade" }),
+    category: text("category", { enum: EXPENSE_CATEGORIES }).notNull().default("other"),
+    description: text("description"),
+    amountCents: integer("amount_cents").notNull(),
+    spentOn: date("spent_on").notNull(),
+    /** gasto fixo (aluguel, luz…): dá para repetir no mês seguinte com um toque */
+    recurring: boolean("recurring").notNull().default(false),
+    clientMutationId: uuid("client_mutation_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("expenses_ws_spent_idx").on(t.workshopId, t.spentOn), uniqueIndex("expenses_ws_cmid_uq").on(t.workshopId, t.clientMutationId)],
+);
+
 export const settlements = pgTable(
   "settlements",
   {
