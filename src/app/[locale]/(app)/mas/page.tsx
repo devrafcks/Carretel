@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Calculator, Users, Team, CreditCard, Accessibility, Shield, FileText, Info, ListChecks, ChevronRight, Package, Sparkles, ChartBar, type AppIcon, Truck, Lock, Receipt, CalendarEvent } from "@/components/icons";
+import { Calculator, Users, Team, CreditCard, Accessibility, Shield, FileText, Info, ListChecks, ChevronRight, Package, Sparkles, ChartBar, type AppIcon, Truck, Lock, Receipt, CalendarEvent, FileInvoice } from "@/components/icons";
 import { sql } from "drizzle-orm";
 import { batches, clients, workers } from "@/db/schema";
 import { formatDate } from "@/lib/dates";
@@ -58,6 +58,7 @@ export default async function MasPage({ params }: { params: Promise<{ locale: st
     { href: "/produccion?tab=equipo", icon: Team, title: t("team"), desc: t("teamDesc") },
     { href: "/faccao", icon: Truck, title: t("outsource"), desc: t("outsourceDesc"), pro: true },
     { href: "/calculadora", icon: Calculator, title: t("calculator"), desc: t("calculatorDesc") },
+    { href: "/orcamentos", icon: FileInvoice, title: t("quotes"), desc: t("quotesDesc"), pro: true },
     { href: "/agenda", icon: CalendarEvent, title: t("agenda"), desc: t("agendaDesc"), pro: true },
     { href: "/gastos", icon: Receipt, title: t("expenses"), desc: t("expensesDesc"), pro: true },
     { href: "/relatorios", icon: ChartBar, title: t("reports"), desc: t("reportsDesc"), pro: true },
