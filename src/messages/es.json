@@ -79,7 +79,8 @@
     "reports": "Informes",
     "outsource": "Facción",
     "locked": "Del plan completo",
-    "expenses": "Gastos y ganancia"
+    "expenses": "Gastos y ganancia",
+    "agenda": "Agenda"
   },
   "status": {
     "paid": "Pagado",
@@ -910,7 +911,9 @@
     "outsourceDesc": "Piezas enviadas afuera y lo que volvió.",
     "locked": "Del plan completo",
     "expenses": "Gastos y ganancia",
-    "expensesDesc": "Cuánto entró, cuánto salió y cuánto quedó en el mes."
+    "expensesDesc": "Cuánto entró, cuánto salió y cuánto quedó en el mes.",
+    "agenda": "Agenda de entregas",
+    "agendaDesc": "Cuándo queda listo cada corte y cuáles pueden atrasarse."
   },
   "clients": {
     "title": "Clientes",
@@ -1888,5 +1891,62 @@
       "taxes": "Impuestos y tasas",
       "other": "Otros"
     }
+  },
+  "agenda": {
+    "title": "Agenda de entregas",
+    "lead": "Cuándo queda listo cada corte al ritmo de su equipo.",
+    "back": "Volver",
+    "rhythmTitle": "Ritmo del equipo",
+    "rhythm": "{count, plural, one {# pieza por día} other {# piezas por día}}",
+    "rhythmLead": "{count, plural, one {Promedio de # día con producción en las últimas 3 semanas.} other {Promedio de # días con producción en las últimas 3 semanas.}}",
+    "rhythmUnknown": "Anote la producción de por lo menos 3 días para que la agenda prevea las entregas.",
+    "queueTitle": "En la fila",
+    "queue": "{count, plural, =0 {Nada por hacer} one {# pieza por hacer} other {# piezas por hacer}}",
+    "queueDays": "{count, plural, =0 {todo listo} one {cerca de # día de trabajo} other {cerca de # días de trabajo}}",
+    "queueHint": "Cuenta cada operación del corte.",
+    "riskTitle": "En riesgo",
+    "risk": "{count, plural, =0 {Ningún atraso previsto} one {# corte puede atrasarse} other {# cortes pueden atrasarse}}",
+    "riskHint": "Atrasados y justos (hasta 1 día de margen).",
+    "listTitle": "Cortes en la fila",
+    "listLead": "Del plazo más cercano al más lejano.",
+    "empty": "No hay cortes abiertos. Cuando llegue un corte, aparece aquí con la previsión de entrega.",
+    "status": {
+      "on_track": "A tiempo",
+      "tight": "Justo",
+      "late": "Se va a atrasar",
+      "no_due": "Sin plazo",
+      "unknown": "Sin previsión"
+    },
+    "finishOn": "Listo alrededor del {date}",
+    "dueOn": "Plazo {date}",
+    "slackLate": "{count, plural, one {# día después del plazo} other {# días después del plazo}}",
+    "slackOk": "{count, plural, =0 {el mismo día del plazo} one {# día de margen} other {# días de margen}}",
+    "remaining": "{count, plural, =0 {Listo para entregar} one {Falta # pieza} other {Faltan # piezas}}",
+    "noRef": "Sin referencia",
+    "calendarTitle": "Próximas 4 semanas",
+    "calendarLead": "Entregas, vueltas de la facción y día del ajuste.",
+    "legendBatch": "Plazo de corte",
+    "legendOutsource": "Vuelta de la facción",
+    "legendPayday": "Día del ajuste",
+    "payday": "Ajuste del equipo",
+    "outsourceBack": "Vuelve: {name}",
+    "today": "Hoy",
+    "noEvents": "Nada marcado en estas semanas.",
+    "simTitle": "¿Entra un corte más?",
+    "simLead": "Antes de aceptar, vea cuándo queda listo al ritmo de hoy.",
+    "simQty": "Piezas",
+    "simOps": "Operaciones (máquinas)",
+    "simDue": "Plazo pedido",
+    "simResultOk": "Queda listo alrededor del {date}. Llega a tiempo.",
+    "simResultTight": "Queda listo alrededor del {date}, justo en el plazo.",
+    "simResultLate": "Queda listo alrededor del {date}, después del plazo pedido.",
+    "simResultNoDue": "Queda listo alrededor del {date}.",
+    "simPushes": "{count, plural, one {Y atrasa # corte que estaba a tiempo.} other {Y atrasa # cortes que estaban a tiempo.}}",
+    "simNoRhythm": "Anote la producción de algunos días para simular.",
+    "simEmpty": "Escriba cuántas piezas tiene el corte.",
+    "simAccept": "Registrar este corte",
+    "lockedTitle": "Sepa si llega a tiempo antes de aceptar",
+    "lockedLead": "Vea cuándo queda listo cada corte y cuáles pueden atrasarse, al ritmo de su equipo.",
+    "lockedTeaser": "{count, plural, one {Tiene # pieza para entregar. ¿Llega a tiempo?} other {Tiene # piezas para entregar. ¿Llega a tiempo?}}"
   }
 }

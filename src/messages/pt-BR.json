@@ -79,7 +79,8 @@
     "reports": "Relatórios",
     "outsource": "Facção",
     "locked": "Do plano completo",
-    "expenses": "Gastos e lucro"
+    "expenses": "Gastos e lucro",
+    "agenda": "Agenda"
   },
   "status": {
     "paid": "Pago",
@@ -910,7 +911,9 @@
     "outsourceDesc": "Peças enviadas para fora e o que voltou.",
     "locked": "Do plano completo",
     "expenses": "Gastos e lucro",
-    "expensesDesc": "Quanto entrou, quanto saiu e quanto sobrou no mês."
+    "expensesDesc": "Quanto entrou, quanto saiu e quanto sobrou no mês.",
+    "agenda": "Agenda de entregas",
+    "agendaDesc": "Quando cada corte fica pronto e quais podem atrasar."
   },
   "clients": {
     "title": "Clientes",
@@ -1888,5 +1891,62 @@
       "taxes": "Impostos e taxas",
       "other": "Outros"
     }
+  },
+  "agenda": {
+    "title": "Agenda de entregas",
+    "lead": "Quando cada corte fica pronto no ritmo da sua equipe.",
+    "back": "Voltar",
+    "rhythmTitle": "Ritmo da equipe",
+    "rhythm": "{count, plural, one {# peça por dia} other {# peças por dia}}",
+    "rhythmLead": "{count, plural, one {Média de # dia com produção nas últimas 3 semanas.} other {Média de # dias com produção nas últimas 3 semanas.}}",
+    "rhythmUnknown": "Lance a produção de pelo menos 3 dias para a agenda prever as entregas.",
+    "queueTitle": "Na fila",
+    "queue": "{count, plural, =0 {Nada para fazer} one {# peça para fazer} other {# peças para fazer}}",
+    "queueDays": "{count, plural, =0 {tudo pronto} one {cerca de # dia de trabalho} other {cerca de # dias de trabalho}}",
+    "queueHint": "Conta cada operação do corte.",
+    "riskTitle": "Em risco",
+    "risk": "{count, plural, =0 {Nenhum atraso previsto} one {# corte pode atrasar} other {# cortes podem atrasar}}",
+    "riskHint": "Atrasados e apertados (até 1 dia de folga).",
+    "listTitle": "Cortes na fila",
+    "listLead": "Do prazo mais perto para o mais longe.",
+    "empty": "Nenhum corte aberto. Quando chegar um corte, ele aparece aqui com a previsão de entrega.",
+    "status": {
+      "on_track": "No prazo",
+      "tight": "Apertado",
+      "late": "Vai atrasar",
+      "no_due": "Sem prazo",
+      "unknown": "Sem previsão"
+    },
+    "finishOn": "Pronto por volta de {date}",
+    "dueOn": "Prazo {date}",
+    "slackLate": "{count, plural, one {# dia depois do prazo} other {# dias depois do prazo}}",
+    "slackOk": "{count, plural, =0 {no dia do prazo} one {# dia de folga} other {# dias de folga}}",
+    "remaining": "{count, plural, =0 {Pronto para entregar} one {Falta # peça} other {Faltam # peças}}",
+    "noRef": "Sem referência",
+    "calendarTitle": "Próximas 4 semanas",
+    "calendarLead": "Entregas, voltas da facção e dia do acerto.",
+    "legendBatch": "Prazo de corte",
+    "legendOutsource": "Volta da facção",
+    "legendPayday": "Dia do acerto",
+    "payday": "Acerto da equipe",
+    "outsourceBack": "Volta: {name}",
+    "today": "Hoje",
+    "noEvents": "Nada marcado nestas semanas.",
+    "simTitle": "Cabe mais um corte?",
+    "simLead": "Antes de aceitar, veja quando fica pronto no ritmo de hoje.",
+    "simQty": "Peças",
+    "simOps": "Operações (máquinas)",
+    "simDue": "Prazo pedido",
+    "simResultOk": "Fica pronto por volta de {date}. Dá tempo.",
+    "simResultTight": "Fica pronto por volta de {date}, em cima do prazo.",
+    "simResultLate": "Fica pronto por volta de {date}, depois do prazo pedido.",
+    "simResultNoDue": "Fica pronto por volta de {date}.",
+    "simPushes": "{count, plural, one {E atrasa # corte que estava no prazo.} other {E atrasa # cortes que estavam no prazo.}}",
+    "simNoRhythm": "Lance a produção de alguns dias para simular.",
+    "simEmpty": "Digite quantas peças tem o corte.",
+    "simAccept": "Registrar este corte",
+    "lockedTitle": "Saiba se dá tempo antes de aceitar",
+    "lockedLead": "Veja quando cada corte fica pronto e quais podem atrasar, no ritmo da sua equipe.",
+    "lockedTeaser": "{count, plural, one {Você tem # peça para entregar. Vai dar tempo?} other {Você tem # peças para entregar. Vai dar tempo?}}"
   }
 }
