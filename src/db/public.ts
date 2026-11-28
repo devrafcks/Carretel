@@ -55,12 +55,14 @@ export function proofNotice(r: NonNullable<Awaited<ReturnType<typeof findProofBy
 }
 
 /* ───── Membership / oficina ───── */
+/** Oficina do usuário, o papel dele e a assinatura (uma ida ao banco por página em vez de duas). */
 export async function findWorkshopForUser(userId: string) {
   const db = await getDb();
   const rows = await db
-    .select({ workshop: workshops, role: workshopMembers.role })
+    .select({ workshop: workshops, role: workshopMembers.role, subscription: subscriptions })
     .from(workshopMembers)
     .innerJoin(workshops, eq(workshops.id, workshopMembers.workshopId))
+    .leftJoin(subscriptions, eq(subscriptions.workshopId, workshops.id))
     .where(and(eq(workshopMembers.userId, userId), isNull(workshops.deletedAt)))
     .limit(1);
   return rows[0] ?? null;

@@ -6,7 +6,7 @@ import { getLocale } from "next-intl/server";
 import { getSessionUser, type SessionUser } from "./auth/server";
 import { findWorkshopForUser } from "@/db/public";
 import { tenantDb, type TenantDb } from "@/db/tenant";
-import { subscriptions, type workshops } from "@/db/schema";
+import type { subscriptions, workshops } from "@/db/schema";
 import { computeAccess, type Access } from "./subscription";
 import { brand } from "@/config/brand";
 
@@ -39,7 +39,8 @@ export const loadWorkshopContext = cache(async (): Promise<WorkshopContext | nul
   const m = await findWorkshopForUser(user.id);
   if (!m) return null;
   const tdb = await tenantDb(m.workshop.id);
-  const subscription = (await tdb.first(subscriptions)) ?? null;
+  // a assinatura já vem no mesmo join da oficina (subscriptions_ws_uq garante no máximo uma)
+  const subscription: Subscription | null = m.subscription ?? null;
   const access = computeAccess({
     planStatus: m.workshop.planStatus,
     freeBatchesUsed: m.workshop.freeBatchesUsed,
