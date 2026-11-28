@@ -5,7 +5,7 @@
  * Cada função devolve só o necessário e nunca aceita filtros arbitrários.
  */
 import "server-only";
-import { and, desc, eq, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, sql } from "drizzle-orm";
 import { getDb } from "./client";
 import { deleteBlobs } from "@/server/media-store";
 import { slidingWindowDecision, windowStartFor, type RateDecision } from "@/lib/rate-limit";
@@ -29,6 +29,7 @@ import {
   clients,
   batches,
   notifications,
+  quotes,
   type NotificationKind,
   type NotificationParams,
   type PlanStatus,
@@ -52,6 +53,46 @@ export function proofNotice(r: NonNullable<Awaited<ReturnType<typeof findProofBy
     params: { client: r.client?.name ?? r.proof.snapshot.client.name, ref: r.batch.reference, amountCents: r.proof.amountCents },
     href: `/lotes/${r.batch.id}`,
   };
+}
+
+/* ───── Link público de orçamento /o/[token] ───── */
+export async function findQuoteByToken(token: string) {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
+  const db = await getDb();
+  const rows = await db
+    .select({ quote: quotes, workshop: { id: workshops.id, name: workshops.name, city: workshops.city, deletedAt: workshops.deletedAt } })
+    .from(quotes)
+    .innerJoin(workshops, eq(workshops.id, quotes.workshopId))
+    .where(eq(quotes.publicToken, token))
+    .limit(1);
+  const r = rows[0];
+  if (!r || r.workshop.deletedAt || r.quote.status === "canceled") return null;
+  return r;
+}
+
+export async function markQuoteViewed(quoteId: string) {
+  const db = await getDb();
+  const rows = await db.update(quotes).set({ viewedAt: new Date() }).where(and(eq(quotes.id, quoteId), isNull(quotes.viewedAt))).returning({ id: quotes.id });
+  return rows.length > 0;
+}
+
+/** Resposta do cliente: só vale para orçamento enviado e dentro da validade (conferido no próprio UPDATE). */
+export async function respondQuote(quoteId: string, today: string, data: { accept: boolean; name: string | null; reason: string | null; ip: string | null; ua: string | null }) {
+  const db = await getDb();
+  const [q] = await db
+    .update(quotes)
+    .set({
+      status: data.accept ? "accepted" : "declined",
+      respondedAt: new Date(),
+      responderName: data.name,
+      responderIp: data.ip,
+      responderUserAgent: data.ua,
+      declineReason: data.accept ? null : data.reason,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(quotes.id, quoteId), eq(quotes.status, "sent"), gte(quotes.validUntil, today)))
+    .returning();
+  return q ?? null;
 }
 
 /* ───── Membership / oficina ───── */

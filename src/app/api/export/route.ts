@@ -17,6 +17,7 @@ import {
   outsourceReturns,
   notifications,
   expenses,
+  quotes,
 } from "@/db/schema";
 import { workshopFromRequest } from "@/lib/session";
 import { hitRateLimit } from "@/db/public";
@@ -60,6 +61,7 @@ export async function GET() {
     outsource_shipments: await t.select(outsourceShipments),
     outsource_returns: await t.select(outsourceReturns),
     expenses: await t.select(expenses),
+    quotes: await t.select(quotes),
   };
   const zip = new JSZip();
   zip.file("dados.json", JSON.stringify({ exportedAt: new Date().toISOString(), ...data }, null, 2));
