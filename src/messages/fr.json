@@ -2122,5 +2122,19 @@
     "lockedTitle": "Concluez plus de coupes avec des devis sur WhatsApp",
     "lockedLead": "Le client accepte d'un geste, c'est enregistré et ça devient une coupe aussitôt.",
     "lockedTeaser": "{count, plural, one {Vous avez # client. Envoyez le prochain prix avec acceptation enregistrée.} other {Vous avez # clients. Envoyez le prochain prix avec acceptation enregistrée.}}"
+  },
+  "golive": {
+    "title": "Checklist de lancement",
+    "lead": "Page interne. Données et décisions manquantes avant d'encaisser le premier client.",
+    "legalMissing": "Données légales vides (src/config/legal.ts)",
+    "envTitle": "Services",
+    "db": "Base de données",
+    "auth": "Connexion",
+    "billing": "Facturation de l'abonnement",
+    "minWage": "Salaire minimum (alerte CLT 78)",
+    "ok": "Configuré",
+    "missing": "Manquant",
+    "local": "Local (sans Neon)",
+    "simulated": "Simulé"
   }
 }

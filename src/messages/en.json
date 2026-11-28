@@ -2122,5 +2122,19 @@
     "lockedTitle": "Close more cuts with quotes on WhatsApp",
     "lockedLead": "The client accepts with one tap, it's recorded and becomes a cut instantly.",
     "lockedTeaser": "{count, plural, one {You have # client. Send the next price with recorded acceptance.} other {You have # clients. Send the next price with recorded acceptance.}}"
+  },
+  "golive": {
+    "title": "Launch checklist",
+    "lead": "Internal page. Data and decisions still missing before charging the first client.",
+    "legalMissing": "Empty legal data (src/config/legal.ts)",
+    "envTitle": "Services",
+    "db": "Database",
+    "auth": "Login",
+    "billing": "Subscription billing",
+    "minWage": "Minimum wage (CLT 78 alert)",
+    "ok": "Configured",
+    "missing": "Missing",
+    "local": "Local (no Neon)",
+    "simulated": "Simulated"
   }
 }
