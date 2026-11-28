@@ -80,7 +80,8 @@
     "outsource": "Facção",
     "locked": "Do plano completo",
     "expenses": "Gastos e lucro",
-    "agenda": "Agenda"
+    "agenda": "Agenda",
+    "quotes": "Orçamentos"
   },
   "status": {
     "paid": "Pago",
@@ -913,7 +914,9 @@
     "expenses": "Gastos e lucro",
     "expensesDesc": "Quanto entrou, quanto saiu e quanto sobrou no mês.",
     "agenda": "Agenda de entregas",
-    "agendaDesc": "Quando cada corte fica pronto e quais podem atrasar."
+    "agendaDesc": "Quando cada corte fica pronto e quais podem atrasar.",
+    "quotes": "Orçamentos",
+    "quotesDesc": "Mande o preço pelo WhatsApp e o cliente aceita com um toque."
   },
   "clients": {
     "title": "Clientes",
@@ -1064,7 +1067,9 @@
     "return_exceeds_sent": "Esse retorno passa do que falta voltar.",
     "free_limit_clients": "O plano grátis permite até 3 clientes. Ative o plano completo para cadastrar mais.",
     "free_limit_team": "O plano grátis permite até 3 pessoas na equipe. Ative o plano completo para cadastrar mais.",
-    "premium_required": "Isso é do plano completo. Ative para usar."
+    "premium_required": "Isso é do plano completo. Ative para usar.",
+    "quote_closed": "Este orçamento já foi respondido ou venceu.",
+    "quote_not_accepted": "Só orçamento aceito vira corte."
   },
   "theme": {
     "toggle": "Mudar tema",
@@ -1119,6 +1124,18 @@
       "settlement_day": {
         "t": "Hoje é dia de acerto",
         "b": "Feche a semana da equipe em Produção → Acerto."
+      },
+      "quote_viewed": {
+        "t": "{client} abriu o orçamento",
+        "b": "{ref} · {amount}"
+      },
+      "quote_accepted": {
+        "t": "{client} aceitou o orçamento",
+        "b": "{ref} · {amount}. Transforme em corte com um toque."
+      },
+      "quote_declined": {
+        "t": "{client} recusou o orçamento",
+        "b": "{ref} · {amount} {reason}"
       }
     }
   },
@@ -1948,5 +1965,91 @@
     "lockedTitle": "Saiba se dá tempo antes de aceitar",
     "lockedLead": "Veja quando cada corte fica pronto e quais podem atrasar, no ritmo da sua equipe.",
     "lockedTeaser": "{count, plural, one {Você tem # peça para entregar. Vai dar tempo?} other {Você tem # peças para entregar. Vai dar tempo?}}"
+  },
+  "quotes": {
+    "title": "Orçamentos",
+    "lead": "Mande o preço pelo WhatsApp e o cliente aceita com um toque. Aceito, vira corte.",
+    "back": "Voltar",
+    "new": "Novo orçamento",
+    "statsSent": "Aguardando resposta",
+    "statsAccepted": "Aceitos no mês",
+    "statsRate": "Taxa de aceite",
+    "statsRateEmpty": "sem respostas ainda",
+    "empty": "Nenhum orçamento ainda. Faça o primeiro e mande pelo WhatsApp.",
+    "filters": {
+      "open": "Abertos",
+      "all": "Todos"
+    },
+    "status": {
+      "sent": "Enviado",
+      "accepted": "Aceito",
+      "declined": "Recusado",
+      "converted": "Virou corte",
+      "canceled": "Cancelado",
+      "expired": "Vencido"
+    },
+    "client": "Cliente",
+    "clientOther": "Outro cliente (digitar nome)",
+    "clientNew": "Nome do cliente",
+    "reference": "Modelo / referência",
+    "description": "O que será feito",
+    "descriptionPlaceholder": "Ex.: fechamento e overloque, com elástico",
+    "quantity": "Peças",
+    "unitPrice": "Preço por peça",
+    "dueDate": "Prazo de entrega",
+    "validDays": "Vale por",
+    "validOption": "{count, plural, one {# dia} other {# dias}}",
+    "total": "Total",
+    "save": "Criar orçamento",
+    "saved": "Orçamento criado. Agora mande pelo WhatsApp.",
+    "fairPrice": "Confira na calculadora se o preço dá lucro.",
+    "sendWhatsapp": "Mandar no WhatsApp",
+    "copyLink": "Copiar link",
+    "linkCopied": "Link copiado",
+    "convert": "Transformar em corte",
+    "converted": "Corte criado a partir do orçamento",
+    "openBatch": "Ver corte",
+    "cancel": "Cancelar orçamento",
+    "cancelConfirm": "Cancelar este orçamento? O link para de aceitar resposta.",
+    "canceledToast": "Orçamento cancelado",
+    "validUntil": "Vale até {date}",
+    "due": "Entrega {date}",
+    "viewed": "Cliente abriu",
+    "answered": "{name} em {date}",
+    "reason": "Motivo: {reason}",
+    "whatsappText": "Olá, {client}! Segue o orçamento do {workshop}: {quantity} peças{ref} a {price} cada, total {total}. Para aceitar, é só abrir: {link}",
+    "lockedTitle": "Feche mais cortes com orçamento pelo WhatsApp",
+    "lockedLead": "O cliente aceita com um toque, fica registrado e vira corte na hora.",
+    "lockedTeaser": "{count, plural, one {Você tem # cliente. Mande o próximo preço com aceite registrado.} other {Você tem # clientes. Mande o próximo preço com aceite registrado.}}"
+  },
+  "quotePublic": {
+    "title": "Orçamento",
+    "from": "Orçamento de",
+    "to": "Para",
+    "reference": "Modelo",
+    "description": "Serviço",
+    "quantity": "Peças",
+    "unitPrice": "Preço por peça",
+    "total": "Total",
+    "due": "Prazo de entrega",
+    "validUntil": "Vale até",
+    "invalid": "Este link de orçamento não existe ou foi cancelado.",
+    "expired": "Este orçamento venceu em {date}. Peça um novo para o taller.",
+    "accepted": "Orçamento aceito por {name} em {date}.",
+    "declined": "Orçamento recusado em {date}.",
+    "converted": "Orçamento aceito. O taller já registrou o corte.",
+    "nameLabel": "Seu nome",
+    "agree": "Concordo com o preço e o prazo deste orçamento.",
+    "accept": "Aceitar orçamento",
+    "decline": "Não aceito",
+    "declineReason": "Quer dizer o motivo? (opcional)",
+    "declineSend": "Enviar resposta",
+    "doneAccepted": "Pronto! O taller foi avisado que você aceitou.",
+    "doneDeclined": "Resposta enviada. O taller foi avisado.",
+    "legal": "Ao aceitar, registramos seu nome, a data, a hora e o aparelho usado, como comprovante para você e para o taller.",
+    "rateLimited": "Muitas tentativas. Tente em alguns minutos.",
+    "error": "Não deu certo. Tente de novo.",
+    "nameRequired": "Digite seu nome.",
+    "agreeRequired": "Marque a caixa para aceitar."
   }
 }

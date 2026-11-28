@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Popover } from "radix-ui";
 import { toast } from "sonner";
 import { Link, useRouter } from "@/i18n/navigation";
-import { Bell, BellRinging, CheckAll, Eye, CircleCheck, TriangleAlert, Wallet, Clock, CalendarDue, Scale, type AppIcon } from "@/components/icons";
+import { Bell, BellRinging, CheckAll, Eye, CircleCheck, TriangleAlert, Wallet, Clock, CalendarDue, Scale, CircleX, type AppIcon } from "@/components/icons";
 import { usePortalContainer } from "@/components/ui/use-portal-container";
 import { formatBRL } from "@/lib/money";
 import { formatDate } from "@/lib/dates";
@@ -23,6 +23,9 @@ const ICONS: Record<NotificationKind, { icon: AppIcon; tone: string }> = {
   batch_due_soon: { icon: CalendarDue, tone: "bg-mint-50 text-foreground" },
   batch_late: { icon: TriangleAlert, tone: "bg-overdue-calote-bg text-overdue-calote-fg" },
   settlement_day: { icon: Scale, tone: "bg-mint-50 text-foreground" },
+  quote_viewed: { icon: Eye, tone: "bg-mint-50 text-foreground" },
+  quote_accepted: { icon: CircleCheck, tone: "bg-mint-100 text-vivid-strong" },
+  quote_declined: { icon: CircleX, tone: "bg-rework-bg text-rework-fg" },
 };
 
 const POLL_MS = 45_000;
@@ -85,6 +88,7 @@ export function useNoticeText() {
       comment: p.comment ?? "",
       date: p.date ? formatDate(p.date, locale) : "",
       when: p.when === "today" ? t("today") : t("tomorrow"),
+      reason: p.reason ? `· “${p.reason}”` : "",
     };
     return { title: t(`k.${n.kind}.t`, vars), body: t(`k.${n.kind}.b`, vars) };
   };

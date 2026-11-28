@@ -80,7 +80,8 @@
     "outsource": "Facción",
     "locked": "Del plan completo",
     "expenses": "Gastos y ganancia",
-    "agenda": "Agenda"
+    "agenda": "Agenda",
+    "quotes": "Presupuestos"
   },
   "status": {
     "paid": "Pagado",
@@ -913,7 +914,9 @@
     "expenses": "Gastos y ganancia",
     "expensesDesc": "Cuánto entró, cuánto salió y cuánto quedó en el mes.",
     "agenda": "Agenda de entregas",
-    "agendaDesc": "Cuándo queda listo cada corte y cuáles pueden atrasarse."
+    "agendaDesc": "Cuándo queda listo cada corte y cuáles pueden atrasarse.",
+    "quotes": "Presupuestos",
+    "quotesDesc": "Mande el precio por WhatsApp y el cliente acepta con un toque."
   },
   "clients": {
     "title": "Clientes",
@@ -1064,7 +1067,9 @@
     "return_exceeds_sent": "Ese retorno supera lo que falta volver.",
     "free_limit_clients": "El plan gratis permite hasta 3 clientes. Active el plan completo para registrar más.",
     "free_limit_team": "El plan gratis permite hasta 3 personas en el equipo. Active el plan completo para registrar más.",
-    "premium_required": "Esto es del plan completo. Actívelo para usar."
+    "premium_required": "Esto es del plan completo. Actívelo para usar.",
+    "quote_closed": "Este presupuesto ya fue respondido o venció.",
+    "quote_not_accepted": "Solo un presupuesto aceptado se convierte en corte."
   },
   "theme": {
     "toggle": "Cambiar tema",
@@ -1119,6 +1124,18 @@
       "settlement_day": {
         "t": "Hoy es día de pago del equipo",
         "b": "Cierre la semana en Producción → Pagos."
+      },
+      "quote_viewed": {
+        "t": "{client} abrió el presupuesto",
+        "b": "{ref} · {amount}"
+      },
+      "quote_accepted": {
+        "t": "{client} aceptó el presupuesto",
+        "b": "{ref} · {amount}. Conviértalo en corte con un toque."
+      },
+      "quote_declined": {
+        "t": "{client} rechazó el presupuesto",
+        "b": "{ref} · {amount} {reason}"
       }
     }
   },
@@ -1948,5 +1965,91 @@
     "lockedTitle": "Sepa si llega a tiempo antes de aceptar",
     "lockedLead": "Vea cuándo queda listo cada corte y cuáles pueden atrasarse, al ritmo de su equipo.",
     "lockedTeaser": "{count, plural, one {Tiene # pieza para entregar. ¿Llega a tiempo?} other {Tiene # piezas para entregar. ¿Llega a tiempo?}}"
+  },
+  "quotes": {
+    "title": "Presupuestos",
+    "lead": "Mande el precio por WhatsApp y el cliente acepta con un toque. Aceptado, se convierte en corte.",
+    "back": "Volver",
+    "new": "Nuevo presupuesto",
+    "statsSent": "Esperando respuesta",
+    "statsAccepted": "Aceptados en el mes",
+    "statsRate": "Tasa de aceptación",
+    "statsRateEmpty": "todavía sin respuestas",
+    "empty": "Todavía no hay presupuestos. Haga el primero y mándelo por WhatsApp.",
+    "filters": {
+      "open": "Abiertos",
+      "all": "Todos"
+    },
+    "status": {
+      "sent": "Enviado",
+      "accepted": "Aceptado",
+      "declined": "Rechazado",
+      "converted": "Ya es corte",
+      "canceled": "Cancelado",
+      "expired": "Vencido"
+    },
+    "client": "Cliente",
+    "clientOther": "Otro cliente (escribir nombre)",
+    "clientNew": "Nombre del cliente",
+    "reference": "Modelo / referencia",
+    "description": "Qué se va a hacer",
+    "descriptionPlaceholder": "Ej.: cierre y overlock, con elástico",
+    "quantity": "Piezas",
+    "unitPrice": "Precio por pieza",
+    "dueDate": "Plazo de entrega",
+    "validDays": "Vale por",
+    "validOption": "{count, plural, one {# día} other {# días}}",
+    "total": "Total",
+    "save": "Crear presupuesto",
+    "saved": "Presupuesto creado. Ahora mándelo por WhatsApp.",
+    "fairPrice": "Revise en la calculadora si el precio deja ganancia.",
+    "sendWhatsapp": "Mandar por WhatsApp",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado",
+    "convert": "Convertir en corte",
+    "converted": "Corte creado a partir del presupuesto",
+    "openBatch": "Ver corte",
+    "cancel": "Cancelar presupuesto",
+    "cancelConfirm": "¿Cancelar este presupuesto? El enlace deja de aceptar respuestas.",
+    "canceledToast": "Presupuesto cancelado",
+    "validUntil": "Vale hasta {date}",
+    "due": "Entrega {date}",
+    "viewed": "El cliente lo abrió",
+    "answered": "{name} el {date}",
+    "reason": "Motivo: {reason}",
+    "whatsappText": "¡Hola, {client}! Le envío el presupuesto de {workshop}: {quantity} piezas{ref} a {price} cada una, total {total}. Para aceptar, solo abra: {link}",
+    "lockedTitle": "Cierre más cortes con presupuesto por WhatsApp",
+    "lockedLead": "El cliente acepta con un toque, queda registrado y se convierte en corte al instante.",
+    "lockedTeaser": "{count, plural, one {Tiene # cliente. Mande el próximo precio con aceptación registrada.} other {Tiene # clientes. Mande el próximo precio con aceptación registrada.}}"
+  },
+  "quotePublic": {
+    "title": "Presupuesto",
+    "from": "Presupuesto de",
+    "to": "Para",
+    "reference": "Modelo",
+    "description": "Servicio",
+    "quantity": "Piezas",
+    "unitPrice": "Precio por pieza",
+    "total": "Total",
+    "due": "Plazo de entrega",
+    "validUntil": "Vale hasta",
+    "invalid": "Este enlace de presupuesto no existe o fue cancelado.",
+    "expired": "Este presupuesto venció el {date}. Pida uno nuevo al taller.",
+    "accepted": "Presupuesto aceptado por {name} el {date}.",
+    "declined": "Presupuesto rechazado el {date}.",
+    "converted": "Presupuesto aceptado. El taller ya registró el corte.",
+    "nameLabel": "Su nombre",
+    "agree": "Estoy de acuerdo con el precio y el plazo de este presupuesto.",
+    "accept": "Aceptar presupuesto",
+    "decline": "No acepto",
+    "declineReason": "¿Quiere decir el motivo? (opcional)",
+    "declineSend": "Enviar respuesta",
+    "doneAccepted": "¡Listo! Avisamos al taller que usted aceptó.",
+    "doneDeclined": "Respuesta enviada. Avisamos al taller.",
+    "legal": "Al aceptar, registramos su nombre, la fecha, la hora y el aparato usado, como comprobante para usted y para el taller.",
+    "rateLimited": "Demasiados intentos. Intente en unos minutos.",
+    "error": "No funcionó. Intente de nuevo.",
+    "nameRequired": "Escriba su nombre.",
+    "agreeRequired": "Marque la casilla para aceptar."
   }
 }
