@@ -11,6 +11,7 @@ import { EXPENSE_CATEGORIES } from "@/db/schema";
 import { DomainError } from "@/server/core";
 import { copyRecurringExpensesCore, createExpenseCore, deleteExpenseCore, updateExpenseCore } from "@/server/expenses";
 import { isMonthKey } from "@/lib/profit";
+import { cancelQuoteCore, convertQuoteCore, createQuoteCore } from "@/server/quotes";
 import type { ActionResult } from "./actions";
 import { reportError } from "@/server/log";
 
@@ -86,6 +87,53 @@ export async function copyRecurringExpensesAction(month: string): Promise<Action
     const created = await copyRecurringExpensesCore(ctx, month);
     done();
     return { ok: true, data: { created } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ───── Orçamentos ───── */
+const quoteSchema = z
+  .object({
+    clientId: uuid.nullable().optional().transform((v) => v ?? null),
+    clientName: optText(120),
+    reference: optText(80),
+    description: optText(300),
+    quantity: z.number().int().min(1).max(1_000_000),
+    unitPriceCents: z.number().int().min(1).max(10_000_000),
+    dueDate: isoDate.nullable().optional().transform((v) => v ?? null),
+    validDays: z.number().int().min(1).max(60).default(7),
+  })
+  .refine((v) => v.clientId || v.clientName, { path: ["clientName"], message: "required" });
+
+export async function createQuoteAction(input: z.input<typeof quoteSchema>): Promise<ActionResult<{ id: string; token: string }>> {
+  try {
+    const ctx = await requireWorkshop();
+    const q = await createQuoteCore(ctx, quoteSchema.parse(input));
+    done();
+    return { ok: true, data: { id: q.id, token: q.publicToken } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function cancelQuoteAction(id: string): Promise<ActionResult> {
+  try {
+    const ctx = await requireWorkshop();
+    await cancelQuoteCore(ctx, uuid.parse(id));
+    done();
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function convertQuoteAction(id: string): Promise<ActionResult<{ batchId: string }>> {
+  try {
+    const ctx = await requireWorkshop();
+    const r = await convertQuoteCore(ctx, uuid.parse(id));
+    done();
+    return { ok: true, data: r };
   } catch (e) {
     return fail(e);
   }
