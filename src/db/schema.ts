@@ -408,6 +408,46 @@ export const settlementItems = pgTable(
   (t) => [index("settlement_items_ws_settlement_idx").on(t.workshopId, t.settlementId)],
 );
 
+/* ─────────────── Orçamentos com aceite (plano completo) ───────────────
+ * O taller manda o link /o/[token]; o cliente aceita ou recusa sem criar conta.
+ * Aceito, vira corte com um toque (batchId guarda qual corte nasceu dele). */
+export const QUOTE_STATUS = ["sent", "accepted", "declined", "converted", "canceled"] as const;
+export type QuoteStatus = (typeof QUOTE_STATUS)[number];
+
+export const quotes = pgTable(
+  "quotes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workshopId: uuid("workshop_id")
+      .notNull()
+      .references(() => workshops.id, { onDelete: "cascade" }),
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    /** nome do cliente no momento do envio (o link mostra este, mesmo que o cadastro mude) */
+    clientName: text("client_name").notNull(),
+    reference: text("reference"),
+    description: text("description"),
+    quantity: integer("quantity").notNull(),
+    unitPriceCents: integer("unit_price_cents").notNull(),
+    totalCents: integer("total_cents").notNull(),
+    /** prazo de entrega proposto */
+    dueDate: date("due_date"),
+    /** até quando o orçamento vale */
+    validUntil: date("valid_until").notNull(),
+    status: text("status", { enum: QUOTE_STATUS }).notNull().default("sent"),
+    publicToken: text("public_token").notNull(),
+    viewedAt: ts("viewed_at"),
+    respondedAt: ts("responded_at"),
+    responderName: text("responder_name"),
+    responderIp: inet("responder_ip"),
+    responderUserAgent: text("responder_user_agent"),
+    declineReason: text("decline_reason"),
+    batchId: uuid("batch_id").references(() => batches.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("quotes_public_token_uq").on(t.publicToken), index("quotes_ws_status_idx").on(t.workshopId, t.status, t.createdAt)],
+);
+
 /* ─────────────── 8. Prova de entrega ─────────────── */
 export interface ProofSnapshot {
   v: 1;
@@ -753,6 +793,9 @@ export const NOTIFICATION_KINDS = [
   "batch_due_soon",
   "batch_late",
   "settlement_day",
+  "quote_viewed",
+  "quote_accepted",
+  "quote_declined",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 export type NotificationParams = {
@@ -764,6 +807,7 @@ export type NotificationParams = {
   comment?: string;
   date?: string;
   when?: "today" | "tomorrow";
+  reason?: string;
 };
 
 export const notifications = pgTable(

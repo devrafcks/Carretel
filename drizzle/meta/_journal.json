@@ -92,6 +92,13 @@
       "when": 1795837916841,
       "tag": "0012_expenses",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795839732307,
+      "tag": "0013_quotes",
+      "breakpoints": true
     }
   ]
 }
