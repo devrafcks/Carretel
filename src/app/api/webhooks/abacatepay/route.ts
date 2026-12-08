@@ -4,7 +4,7 @@
  * HMAC-SHA256 (base64) do corpo com ABACATEPAY_PUBLIC_KEY; 4) idempotência por id (log_…);
  * 5) máquina de estados; 6) 2xx rápido.
  */
-import { ABACATEPAY_PUBLIC_HMAC_KEY, verifyAbacateWebhook } from "@/lib/webhook";
+import { ABACATEPAY_PUBLIC_HMAC_KEY, isForeignExternalId, verifyAbacateWebhook } from "@/lib/webhook";
 import { markWebhookProcessed, recordWebhookEvent } from "@/db/public";
 import { applySubscriptionEvent, eventExternalId, eventType, workshopIdFromExternal, type AbacateEvent } from "@/server/billing";
 import { logError } from "@/server/log";
@@ -32,6 +32,9 @@ export async function POST(req: Request) {
   // eventos de outro ambiente (ex.: chave de teste recebendo evento de produção) são ignorados
   const liveKey = (process.env.ABACATEPAY_API_KEY ?? "").startsWith("abc_prod_");
   if (typeof evt.devMode === "boolean" && evt.devMode === liveKey) return Response.json({ ok: true, ignored: "environment" });
+
+  // a loja é compartilhada com o CoachUp: evento de outro app não é gravado nem processado
+  if (isForeignExternalId(eventExternalId(evt))) return Response.json({ ok: true, ignored: "other-app" });
 
   const inserted = await recordWebhookEvent({
     id: evt.id,

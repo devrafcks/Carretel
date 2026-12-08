@@ -40,3 +40,12 @@ export function verifyAbacateWebhook(i: VerifyInput): VerifyResult {
   if (!safeEqual(i.signatureHeader, expected)) return { ok: false, reason: "signature" };
   return { ok: true };
 }
+
+/**
+ * A loja da AbacatePay é compartilhada com outro app (o CoachUp usa a mesma loja e o mesmo CNPJ), e cada webhook
+ * recebe os eventos da loja inteira. O Carretel sempre manda externalId "ws_<id da oficina>_…"; um externalId que é
+ * só um UUID é de outro app e não deve nem ser gravado aqui.
+ */
+export function isForeignExternalId(externalId: string | null | undefined): boolean {
+  return Boolean(externalId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(externalId));
+}
